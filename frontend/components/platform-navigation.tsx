@@ -3,9 +3,8 @@
 import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MapPinned, ScanLine, Settings2, ShieldCheck, Shirt, ShoppingBag } from "lucide-react";
+import { BarChart3, MapPinned, ScanLine, Settings2, Shirt, ShoppingBag } from "lucide-react";
 import { usePlatform } from "@/components/platform-state";
-import { StreakLogo } from "@/components/streak-logo";
 import type { DemoCapability } from "@/lib/roles";
 
 type NavItem = {
@@ -30,77 +29,68 @@ function isActive(pathname: string, href: string) {
 
 export function PlatformNavigation() {
   const pathname = usePathname();
-  const { selectedRole, canAccess, notifications, complianceScore, streak } = usePlatform();
+  const { canAccess } = usePlatform();
 
   return (
     <>
-      <aside className="hidden lg:flex lg:w-80 lg:flex-col lg:gap-4 lg:border-r lg:border-white/60 lg:bg-white/50 lg:px-6 lg:py-6 lg:backdrop-blur-xl">
-        <div className="theme-shell rounded-shell border border-white/70 bg-gradient-to-br from-stone-950 via-forest-900 to-sage-700 p-5 text-white shadow-shell">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-white/70">Circular Finder</p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Scan. Fit. Impact.</h1>
-        </div>
+      <aside className="hidden lg:block lg:px-6 lg:py-6 xl:px-7">
+        <div className="lg:sticky lg:top-6 lg:h-fit">
+          <div className="flex flex-col gap-6">
+            <div className="theme-shell rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-stone-950 via-forest-900 to-sage-700 px-5 py-6 text-white shadow-[0_24px_60px_-36px_rgba(10,30,18,0.72)]">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-white/68">Circular Finder</p>
+              <h1 className="mt-4 text-[2rem] font-semibold tracking-tight">Scan. Fit. Impact.</h1>
+            </div>
 
-        <nav aria-label="Primary tools" className="space-y-2">
-          {navItems.map((item) => {
-            const active = isActive(pathname, item.href);
-            const allowed = canAccess(item.capability);
-            const Icon = item.icon;
-            const className = [
-              "theme-shell group flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition",
-              active ? "bg-forest-900 text-white shadow-soft" : "border border-white/70 bg-white/75 text-stone-700 backdrop-blur-xl",
-              !allowed ? "opacity-45" : "hover:-translate-y-0.5 hover:bg-white"
-            ].join(" ");
+            <nav aria-label="Primary tools" className="space-y-3">
+              {navItems.map((item) => {
+                const active = isActive(pathname, item.href);
+                const allowed = canAccess(item.capability);
+                const Icon = item.icon;
+                const className = [
+                  "theme-shell group flex h-[4.5rem] items-center justify-between gap-4 rounded-[1.45rem] border px-4 transition",
+                  active
+                    ? "border-forest-900/15 bg-forest-900 text-white shadow-[0_18px_36px_-24px_rgba(15,62,39,0.78)] ring-1 ring-emerald-300/18"
+                    : "border-stone-200/80 bg-white/78 text-stone-700 shadow-[0_12px_30px_-28px_rgba(24,24,24,0.18)]",
+                  !allowed ? "opacity-40" : "hover:border-forest-900/8 hover:bg-white hover:shadow-[0_14px_32px_-28px_rgba(24,24,24,0.2)]"
+                ].join(" ");
 
-            if (!allowed) {
-              return (
-                <div key={item.href} className={className} aria-disabled="true">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 bg-sand-50 text-forest-900">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium">{item.label}</p>
-                      <p className="text-xs text-stone-500">Other role</p>
+                const content = (
+                  <>
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span
+                        className={[
+                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-[1rem] border transition",
+                          active ? "border-white/12 bg-white/10 text-white" : "border-stone-200/80 bg-sand-50 text-forest-900"
+                        ].join(" ")}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <span className="truncate text-[13px] font-medium tracking-tight">{item.label}</span>
                     </div>
-                  </div>
-                </div>
-              );
-            }
+                    <span
+                      className={[
+                        "h-2.5 w-2.5 shrink-0 rounded-full transition",
+                        active ? "bg-white shadow-[0_0_0_4px_rgba(255,255,255,0.12)]" : "bg-stone-300/70 group-hover:bg-emerald-400/70"
+                      ].join(" ")}
+                    />
+                  </>
+                );
 
-            return (
-              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={className}>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={[
-                      "flex h-11 w-11 items-center justify-center rounded-xl border",
-                      active ? "border-white/15 bg-white/10" : "border-stone-200 bg-sand-50 text-forest-900"
-                    ].join(" ")}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <p className="text-sm font-medium">{item.label}</p>
-                </div>
-                <span className={active ? "text-white/70" : "text-stone-400"}>↗</span>
-              </Link>
-            );
-          })}
-        </nav>
+                if (!allowed) {
+                  return (
+                    <div key={item.href} className={className} aria-disabled="true">
+                      {content}
+                    </div>
+                  );
+                }
 
-        <div className="theme-shell rounded-shell border border-white/70 bg-white/75 p-4 shadow-soft backdrop-blur-xl">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Role</p>
-          <h2 className="mt-2 text-lg font-semibold tracking-tight text-stone-900">{selectedRole?.label ?? "Choose a role"}</h2>
-          <div className="mt-4 grid gap-3">
-            <div className="flex items-center justify-between rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                Score
-              </span>
-              <span className="font-semibold text-stone-900">{complianceScore}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-2xl bg-stone-950 px-4 py-3 text-sm text-white">
-              <span>{notifications.length} alerts</span>
-              <StreakLogo days={streak.days} state={streak.visualState} size="xs" showDayBadge />
-            </div>
+                return (
+                  <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={className}>
+                    {content}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
         </div>
       </aside>

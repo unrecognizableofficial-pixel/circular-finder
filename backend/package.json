@@ -6,6 +6,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
+    "dev:local": "zsh scripts/dev-local.sh",
     "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.ts\"",
     "start": "node dist/src/main.js",
     "start:dev": "nest start --watch",
@@ -19,7 +20,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "stack:start": "zsh scripts/start-local-stack.sh",
+    "stack:stop": "zsh scripts/stop-local-stack.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.787.0",

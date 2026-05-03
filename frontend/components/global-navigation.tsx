@@ -6,7 +6,7 @@ import { Award, Leaf, Settings2, ShoppingBag, UserRound, Users } from "lucide-re
 
 const tabs = [
   { label: "Profiles", href: "/profiles", icon: UserRound },
-  { label: "Rewards", href: "/impact", icon: Award },
+  { label: "Rewards", href: "/dashboard#rewards-summary", icon: Award },
   { label: "Community", href: "/feed", icon: Users },
   { label: "Shop", href: "/marketplace", icon: ShoppingBag },
   { label: "Sustainability", href: "/sustainability", icon: Leaf },

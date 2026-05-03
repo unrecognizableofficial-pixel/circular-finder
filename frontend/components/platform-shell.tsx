@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bell, Search, Sparkles } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import GlobalNavigation from "@/components/global-navigation";
 import { PlatformNavigation } from "@/components/platform-navigation";
 import { usePlatform } from "@/components/platform-state";
-import { LogoGlowCounter, StreakLogo } from "@/components/streak-logo";
 
 const pageTitles: Record<string, { eyebrow: string; title: string }> = {
   "/dashboard": { eyebrow: "Home", title: "Dashboard" },
@@ -102,7 +101,7 @@ const pageGuides: Record<string, { summary: string; steps: string[]; nextHref: s
 export function PlatformShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { hydrated, selectedRole, selectedRoleId, roles, selectRole, notifications, impactPoints, streak, userLabel, accessibilityMode, rewards, challenges } =
+  const { hydrated, selectedRole, selectedRoleId, roles, selectRole, notifications, accessibilityMode } =
     usePlatform();
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
 
@@ -132,100 +131,14 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const normalizedPathname = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   const header = pageTitles[normalizedPathname] ?? pageTitles["/dashboard"];
   const guide = pageGuides[normalizedPathname] ?? pageGuides["/dashboard"];
-  const unlockedBadges = rewards.filter((reward) => reward.unlocked).length;
-  const completedAchievements = challenges.filter((challenge) => challenge.progress >= challenge.target).length;
   const isDashboardRoute = normalizedPathname === "/dashboard";
 
-  const rewardsHubCard = (
-    <div className="theme-shell rounded-[1.5rem] border border-white/70 bg-white/85 px-4 py-4 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-forest-700">Rewards Hub</p>
-        <LogoGlowCounter
-          days={streak.days}
-          state={streak.visualState}
-          impactPointsToNextLevel={streak.impactPointsToNextLevel}
-          compact
-          className="bg-white/88"
-        />
-      </div>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <div className="rounded-2xl bg-sand-50 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">Points</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-stone-900">{impactPoints.toLocaleString()}</p>
-        </div>
-        <div className="rounded-2xl bg-sand-50 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">Achievements</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-stone-900">{completedAchievements}</p>
-        </div>
-        <div className="rounded-2xl bg-sand-50 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">Badges</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-stone-900">{unlockedBadges}</p>
-        </div>
-        <div className="rounded-2xl bg-sand-50 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">Streak</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-stone-900">{streak.days} days</p>
-        </div>
-      </div>
-    </div>
-  );
-
-  const dashboardOverviewCard = (
-    <div className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] border border-white/70 bg-gradient-to-br from-stone-950 via-forest-900 to-sage-800 px-5 py-5 text-white shadow-shell">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-200">Home</p>
-          <h3 className="mt-2 text-2xl font-semibold tracking-tight">{selectedRole?.label}</h3>
-        </div>
-        <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">
-          {selectedRole?.accessLevel}
-        </span>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-100/80">
-            Next
-          </span>
-          <p className="text-sm font-medium text-white/78">{guide.nextLabel}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={guide.nextHref} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-stone-950 transition hover:bg-sand-100">
-            Open
-          </Link>
-          {!accessibilityMode ? (
-            <Link href="/settings" className="rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/16">
-              Easy view
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {selectedRole?.dashboardWidgets.slice(0, 4).map((widget) => (
-            <div key={widget} className="rounded-[1.2rem] border border-white/12 bg-white/8 px-3 py-3 backdrop-blur">
-              <p className="text-sm font-semibold tracking-tight text-white">{widget}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap content-start gap-2">
-          {selectedRole?.availableTools.slice(0, 4).map((tool) => (
-            <span key={tool} className="rounded-full border border-white/12 bg-white/8 px-3 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-white/78">
-              {tool}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
   const startHereCard = (
-    <div className="flex h-full flex-col justify-between gap-4 rounded-[1.5rem] border border-white/70 bg-white/85 px-4 py-4 shadow-sm">
+    <div className="flex h-full flex-col justify-between gap-4 rounded-[1.5rem] border border-stone-200/80 bg-white px-6 py-6 shadow-[0_16px_40px_-32px_rgba(24,24,24,0.2)]">
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-forest-700">Start Here</p>
-        <p className="mt-2 text-base font-semibold tracking-tight text-stone-900">{guide.steps[0]}</p>
-        <p className="mt-2 text-sm leading-6 text-stone-600">{guide.summary}</p>
+        <p className="text-sm font-medium text-stone-500">Start here</p>
+        <p className="mt-2 text-lg font-semibold tracking-tight text-stone-900">{guide.steps[0]}</p>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-stone-500">{guide.summary}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href={guide.nextHref} className="rounded-full bg-forest-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
@@ -241,27 +154,24 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className={["min-h-screen lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]", accessibilityMode ? "text-[15px] lg:text-[16px]" : ""].join(" ")}>
+    <div className={["min-h-screen bg-sand-50 lg:grid lg:grid-cols-[18.5rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)]", accessibilityMode ? "text-[15px] lg:text-[16px]" : ""].join(" ")}>
       <PlatformNavigation />
 
-      <div className="pb-24 lg:pb-0">
-        <header className="theme-shell sticky top-0 z-30 border-b border-white/60 bg-sand-50/80 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-[1720px] flex-col gap-4 px-4 py-4 sm:px-6 xl:px-8">
+      <div className="min-w-0 pb-24 lg:pb-0">
+        <header className="border-b border-stone-200/80 bg-sand-50">
+          <div className="mx-auto flex max-w-[1680px] flex-col gap-5 px-4 py-6 sm:px-6 xl:px-10">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-stone-500">Circular Finder</p>
-                <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-forest-700">{header.eyebrow}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <h2 className="truncate text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">{header.title}</h2>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                    {selectedRole?.label}
+                  <span className="inline-flex items-center rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-medium text-stone-600 shadow-[0_8px_24px_-22px_rgba(24,24,24,0.32)]">
+                    {selectedRole?.accessLevel}
                   </span>
                 </div>
               </div>
 
-              <div className="grid gap-3 xl:min-w-[40rem] xl:grid-cols-[minmax(0,1fr)_12rem_auto]">
-                <label className="glass-surface flex items-center gap-2 rounded-2xl border border-white/70 px-4 py-3 shadow-sm">
+              <div className="grid gap-3 xl:min-w-[38rem] xl:grid-cols-[minmax(0,1fr)_13rem_auto]">
+                <label className="flex items-center gap-2 rounded-[1.35rem] border border-stone-200 bg-white px-4 py-3 shadow-[0_12px_32px_-28px_rgba(24,24,24,0.22)]">
                   <Search className="h-4 w-4 text-stone-400" />
                   <input
                     type="search"
@@ -273,7 +183,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
                 <select
                   value={selectedRoleId}
                   onChange={(event) => selectRole(event.target.value as typeof selectedRoleId)}
-                  className="rounded-2xl border-white/70 bg-white/80 px-4 py-3 text-sm font-medium text-stone-700 shadow-sm backdrop-blur-xl"
+                  className="rounded-[1.35rem] border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700 shadow-[0_12px_32px_-28px_rgba(24,24,24,0.22)]"
                 >
                   {roles.map((role) => (
                     <option key={role.id} value={role.id}>
@@ -286,36 +196,24 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => setNotificationsOpen((current) => !current)}
-                    className="glass-surface inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/70 px-4 py-3 text-sm font-medium text-stone-700 shadow-sm"
+                    className="inline-flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-[1.35rem] border border-stone-200 bg-white px-4 text-sm font-medium text-stone-700 shadow-[0_12px_32px_-28px_rgba(24,24,24,0.22)]"
                   >
-                    <StreakLogo days={streak.days} state={streak.visualState} size="xs" showDayBadge />
                     <Bell className="h-4 w-4" />
-                    {notifications.length}
+                    <span className="rounded-full bg-sand-100 px-2 py-0.5 text-xs font-semibold text-stone-700">{notifications.length}</span>
                   </button>
 
                   {notificationsOpen ? (
-                    <div className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-[22rem] rounded-[1.75rem] border border-white/70 bg-white/95 p-4 shadow-shell backdrop-blur-xl">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">Notifications</p>
-                          <h3 className="mt-2 text-lg font-semibold tracking-tight text-stone-950">Logo streak updates</h3>
-                        </div>
-                        <StreakLogo days={streak.days} state={streak.visualState} size="sm" showDayBadge />
-                      </div>
+                    <div className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-[22rem] rounded-[1.5rem] border border-stone-200 bg-white p-4 shadow-[0_24px_60px_-32px_rgba(24,24,24,0.24)]">
+                      <h3 className="text-base font-semibold tracking-tight text-stone-950">Notifications</h3>
 
                       <div className="mt-4 grid gap-3">
                         {notifications.slice(0, 4).map((notification) => (
-                          <article key={notification.id} className="rounded-[1.35rem] border border-stone-200 bg-sand-50 p-3">
-                            <div className="flex items-start gap-3">
-                              <StreakLogo days={streak.days} state={streak.visualState} size="xs" />
-                              <div className="min-w-0">
-                                <div className="flex items-center justify-between gap-3">
-                                  <p className="text-sm font-semibold text-stone-950">{notification.title}</p>
-                                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">{notification.createdAt}</span>
-                                </div>
-                                <p className="mt-2 text-sm leading-6 text-stone-600">{notification.body}</p>
-                              </div>
+                          <article key={notification.id} className="rounded-[1.25rem] border border-stone-200 bg-sand-50 px-4 py-3">
+                            <div className="flex items-center justify-between gap-3">
+                              <p className="text-sm font-semibold text-stone-950">{notification.title}</p>
+                              <span className="text-xs text-stone-400">{notification.createdAt}</span>
                             </div>
+                            <p className="mt-2 text-sm leading-6 text-stone-500">{notification.body}</p>
                           </article>
                         ))}
                       </div>
@@ -326,30 +224,32 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
             </div>
 
             {isDashboardRoute ? (
-              <div className="grid gap-3">
+              null
+            ) : (
+              <>
                 <div className="min-w-0">
                   <GlobalNavigation />
                 </div>
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,34rem)] xl:items-stretch">
-                  {dashboardOverviewCard}
-                  {rewardsHubCard}
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,34rem)] xl:items-start">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)] xl:items-start">
                   <div className="min-w-0">
-                    <GlobalNavigation />
+                    {startHereCard}
                   </div>
-                  {rewardsHubCard}
+                  <div className="rounded-[1.5rem] border border-stone-200/80 bg-white px-6 py-6 shadow-[0_16px_40px_-32px_rgba(24,24,24,0.2)]">
+                    <p className="text-sm font-medium text-stone-500">Next up</p>
+                    <p className="mt-2 text-lg font-semibold tracking-tight text-stone-900">{guide.nextLabel}</p>
+                    <div className="mt-4">
+                      <Link href={guide.nextHref} className="rounded-full bg-forest-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+                        Open
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-                {startHereCard}
               </>
             )}
           </div>
         </header>
 
-        <main className="mx-auto flex min-h-[calc(100vh-84px)] w-full max-w-[1720px] flex-col gap-6 px-4 py-6 sm:px-6 xl:px-8">
+        <main className="mx-auto flex min-h-[calc(100vh-84px)] w-full max-w-[1680px] flex-col gap-8 px-4 py-6 sm:px-6 xl:px-10">
           {children}
         </main>
 

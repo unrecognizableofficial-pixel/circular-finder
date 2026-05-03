@@ -55,6 +55,14 @@ The repo now also includes a parallel enterprise backend scaffold in [backend](.
 
 Health check: `http://127.0.0.1:4000/api/health`
 
+If Docker is not available but Homebrew `postgres` and `redis-server` are installed locally, use:
+
+1. `cd backend`
+2. `npm install`
+3. `npm run dev:local`
+
+That command starts local Postgres + Redis in `backend/.local-services/`, runs Prisma generate + `db push`, reseeds demo data, and then starts the NestJS backend on `http://127.0.0.1:4000`.
+
 This backend is intentionally parallel to the original FastAPI app so the existing product can keep running while the NestJS service grows into the long-term enterprise API.
 
 ## Local setup
