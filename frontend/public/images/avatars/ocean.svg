@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Ocean avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d6e9ec"/><stop offset="1" stop-color="#8fb7c0"/></linearGradient></defs>
+  <circle cx="80" cy="80" r="80" fill="url(#bg)"/>
+  <path d="M22 160c5-31 26-48 58-48s53 17 58 48" fill="#d39b46"/>
+  <path d="M46 69c0-27 14-43 36-43s36 17 36 43v28H46z" fill="#302b25"/>
+  <ellipse cx="82" cy="78" rx="28" ry="34" fill="#c9865f"/>
+  <path d="M49 67c1-25 14-41 33-41 20 0 34 15 35 39-10-4-17-11-20-19-12 12-27 19-48 21z" fill="#282a25"/>
+  <path d="M69 89c4 4 8 6 13 6s10-2 14-6" fill="none" stroke="#945b44" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="71" cy="76" r="2.2" fill="#38251d"/><circle cx="94" cy="76" r="2.2" fill="#38251d"/>
+</svg>

@@ -19,15 +19,26 @@ export class ProfilesService {
   }
 
   updateCurrent(userId: string, dto: UpdateProfileDto) {
-    return this.prisma.profile.update({
-      where: { userId },
-      data: {
-        displayName: dto.displayName,
-        bio: dto.bio,
-        location: dto.location,
-        nearbyEnabled: dto.nearbyEnabled,
-        stylePreferences: dto.stylePreferences ? { tags: dto.stylePreferences } : undefined
-      }
+    return this.prisma.$transaction(async (transaction) => {
+      const profile = await transaction.profile.update({
+        where: { userId },
+        data: {
+          displayName: dto.displayName,
+          bio: dto.bio,
+          location: dto.location,
+          nearbyEnabled: dto.nearbyEnabled,
+          stylePreferences: dto.stylePreferences ? { tags: dto.stylePreferences } : undefined
+        },
+        include: { user: true }
+      });
+
+      if (dto.displayName === undefined) return profile;
+
+      const user = await transaction.user.update({
+        where: { id: userId },
+        data: { fullName: dto.displayName }
+      });
+      return { ...profile, user };
     });
   }
 

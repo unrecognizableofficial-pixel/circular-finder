@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Coral avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f6d9cf"/><stop offset="1" stop-color="#e5a99d"/></linearGradient></defs>
+  <circle cx="80" cy="80" r="80" fill="url(#bg)"/>
+  <path d="M22 160c5-31 27-48 58-48s53 17 58 48" fill="#355b51"/>
+  <path d="M46 68c0-27 13-43 35-43 23 0 36 17 36 43v29H46z" fill="#754239"/>
+  <ellipse cx="81" cy="78" rx="28" ry="34" fill="#f0bd9b"/>
+  <path d="M48 68c-3-27 12-44 34-44 21 0 35 16 34 39-8-5-14-11-18-19-11 12-26 21-50 24z" fill="#8d4d40"/>
+  <path d="M69 88c4 4 8 6 13 6s10-2 14-6" fill="none" stroke="#b87969" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="70" cy="76" r="2.2" fill="#4a3029"/><circle cx="93" cy="76" r="2.2" fill="#4a3029"/>
+</svg>

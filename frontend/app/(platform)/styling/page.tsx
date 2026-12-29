@@ -232,11 +232,11 @@ export default function StylingPage() {
   }, [activeFitProfile, bootstrap?.user?.outfits, fitMatches]);
 
   return (
-    <section className="grid gap-4 xl:min-h-[calc(100vh-8rem)]">
-      <div className="rounded-shell border border-white/70 bg-gradient-to-br from-sage-100/90 via-white to-sand-100/90 p-5 shadow-soft sm:p-6">
+    <section className="cf-page-stack xl:min-h-[calc(100vh-8rem)]">
+      <div className="theme-shell rounded-[1.5rem] border border-white/70 bg-gradient-to-br from-sage-100/90 via-white to-sand-100/90 p-6 shadow-soft sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-forest-700">AI Virtual Styling</p>
+            <p className="cf-eyebrow tracking-[0.24em]">AI Virtual Styling</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-stone-900">Fit Match scoring built from your saved fitting profile</h1>
             <p className="mt-3 text-sm leading-6 text-stone-600 sm:text-base">
               Save a fitting profile, set style preferences, and compute live Fit Match scores against the verified garment catalog.
@@ -245,7 +245,7 @@ export default function StylingPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {["Fitting Profile", "Fit Match %", "Style preferences"].map((item) => (
-              <span key={item} className="rounded-full bg-white/80 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-forest-800 shadow-sm">
+              <span key={item} className="cf-chip bg-white/80 py-2 text-forest-800 shadow-sm">
                 {item}
               </span>
             ))}
@@ -255,11 +255,11 @@ export default function StylingPage() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] xl:items-start">
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+          <div className="cf-card">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold tracking-tight text-stone-900">Fitting Profile</h2>
-                <p className="mt-2 text-sm leading-6 text-stone-600">
+                <h2 className="cf-title-md">Fitting Profile</h2>
+                <p className="cf-body mt-2">
                   Built to stay fully visible in fullscreen so profile creation, editing, and Fit Match tuning happen in one view.
                 </p>
               </div>
@@ -277,7 +277,7 @@ export default function StylingPage() {
                       setCreatingNewProfile(false);
                       setSelectedProfileId(event.target.value);
                     }}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3 text-sm"
+                    className="cf-input text-sm"
                   >
                     <option value="__new__">New fitting profile</option>
                     {bodyProfiles.map((profile) => (
@@ -308,21 +308,21 @@ export default function StylingPage() {
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Profile name
-                <input value={formState.name} onChange={(event) => setFormState((current) => ({ ...current, name: event.target.value }))} className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3" />
+                <input value={formState.name} onChange={(event) => setFormState((current) => ({ ...current, name: event.target.value }))} className="cf-input" />
                 <span className="text-xs font-medium leading-5 text-stone-500">
                   {savingAsNewProfile ? "Changing the profile name will save this as a new fitting profile." : "Keep the same name to update the selected fitting profile."}
                 </span>
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Preferred fit
                 <select
                   value={formState.preferredFit}
                   onChange={(event) =>
                     setFormState((current) => ({ ...current, preferredFit: event.target.value as "tailored" | "regular" | "relaxed" }))
                   }
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   {["tailored", "regular", "relaxed"].map((item) => (
                     <option key={item} value={item}>
@@ -338,28 +338,28 @@ export default function StylingPage() {
                 ["hipsCm", "Hips (cm)"],
                 ["inseamCm", "Inseam (cm)"]
               ].map(([key, label]) => (
-                <label key={key} className="grid gap-2 text-sm font-medium text-stone-700">
+                <label key={key} className="cf-field">
                   {label}
                   <input
                     value={formState[key as keyof typeof formState] as string}
                     onChange={(event) => setFormState((current) => ({ ...current, [key]: event.target.value }))}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
               ))}
-              <label className="sm:col-span-2 xl:col-span-3 grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field sm:col-span-2 xl:col-span-3">
                 Style preferences
                 <input
                   value={formState.stylePreferences}
                   onChange={(event) => setFormState((current) => ({ ...current, stylePreferences: event.target.value }))}
                   placeholder="minimal, utility, tailored"
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 />
               </label>
             </div>
 
             {selectedProfileIsCore ? (
-              <div className="mt-4 flex items-start gap-3 rounded-[1.25rem] border border-stone-200 bg-sand-50 px-4 py-3">
+              <div className="cf-card-muted mt-4 flex items-start gap-3 px-4 py-3">
                 <Lock className="mt-0.5 h-4 w-4 text-stone-500" />
                 <p className="text-sm leading-6 text-stone-600">
                   Core fitting profiles are protected and stay available for the demo. Rename the profile to fork a new version instead.
@@ -368,14 +368,14 @@ export default function StylingPage() {
             ) : null}
 
             <div className="mt-5 flex flex-wrap gap-2">
-              <button type="button" onClick={saveProfile} className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm">
+              <button type="button" onClick={saveProfile} className="cf-button cf-button-primary">
                 {savingAsNewProfile ? "Save as new profile" : "Save fitting profile"}
               </button>
               {token ? (
                 <button
                   type="button"
                   onClick={() => void refreshOutfits()}
-                  className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                  className="cf-button cf-button-secondary"
                 >
                   Refresh live outfits
                 </button>
@@ -383,14 +383,14 @@ export default function StylingPage() {
             </div>
           </div>
 
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xl font-semibold tracking-tight text-stone-900">Fit Match results</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">Live product cards ranked against the currently selected fitting profile and style preferences. Click any product to inspect the full fit detail.</p>
+          <div className="cf-card">
+            <h2 className="cf-title-md">Fit Match results</h2>
+            <p className="cf-body mt-2">Live product cards ranked against the currently selected fitting profile and style preferences. Click any product to inspect the full fit detail.</p>
             <div className="mt-5 grid gap-4">
               {fitMatches.length ? (
                 <>
                   {selectedFitMatch ? (
-                    <article className="grid gap-4 rounded-[1.75rem] border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-sand-50 p-4 shadow-soft sm:grid-cols-[9rem_minmax(0,1fr)]">
+                    <article className="grid gap-4 rounded-[1.25rem] border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-sand-50 p-4 shadow-soft sm:grid-cols-[9rem_minmax(0,1fr)]">
                       <img src={selectedFitMatch.product.imageUrl} alt={selectedFitMatch.product.name} className="aspect-square w-full rounded-[1.35rem] object-cover" />
                       <div className="grid gap-3">
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -423,7 +423,7 @@ export default function StylingPage() {
                           <button
                             type="button"
                             onClick={() => openMarketplaceForProduct(selectedFitMatch.product.id)}
-                            className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                            className="cf-button cf-button-primary"
                           >
                             See in marketplace
                           </button>
@@ -443,7 +443,7 @@ export default function StylingPage() {
                           openMarketplaceForProduct(product.id);
                         }}
                         className={[
-                          "grid gap-4 rounded-[1.5rem] border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-soft sm:grid-cols-[7rem_minmax(0,1fr)]",
+                          "grid gap-4 rounded-[1.25rem] border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-soft sm:grid-cols-[7rem_minmax(0,1fr)]",
                           isSelected ? "border-emerald-300 bg-emerald-50/70 shadow-soft" : "border-stone-200 bg-sand-50"
                         ].join(" ")}
                       >
@@ -473,7 +473,7 @@ export default function StylingPage() {
                   })}
                 </>
               ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-4 text-sm leading-6 text-stone-500">
+                <div className="cf-card-muted border-dashed bg-stone-50 text-sm leading-6 text-stone-500">
                   Save a fitting profile to generate Fit Match results from the live product catalog.
                 </div>
               )}
@@ -482,9 +482,9 @@ export default function StylingPage() {
         </div>
 
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xl font-semibold tracking-tight text-stone-900">Live outfit suggestions</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">
+          <div className="cf-card">
+            <h2 className="cf-title-md">Live outfit suggestions</h2>
+            <p className="cf-body mt-2">
               {bootstrap?.user?.outfits?.length
                 ? "Live outfits from your connected wardrobe are shown first."
                 : "Demo looks are generated from the active fitting profile and your highest Fit Match products."}
@@ -492,24 +492,24 @@ export default function StylingPage() {
             <div className="mt-4 grid gap-3">
               {outfitSuggestions.length ? (
                 outfitSuggestions.map((outfit) => (
-                  <article key={outfit.id} className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+                  <article key={outfit.id} className="cf-card-muted">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="text-[11px] uppercase tracking-[0.18em] text-forest-700">{outfit.signalLabel}</p>
                         <h3 className="mt-2 text-lg font-semibold tracking-tight text-stone-900">{outfit.title}</h3>
                       </div>
-                      <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-600">
+                      <span className="cf-chip bg-white text-[11px] text-stone-600">
                         {outfit.source === "live" ? "Live" : "Demo"}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-stone-600">{outfit.summary}</p>
+                    <p className="cf-body mt-2">{outfit.summary}</p>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
                       {outfit.items.map((item) => (
                         <button
                           key={`${outfit.id}-${item.id}`}
                           type="button"
                           onClick={() => openMarketplaceForProduct(item.productId)}
-                          className="flex items-center gap-3 rounded-[1.25rem] border border-white bg-white p-3 text-left transition hover:-translate-y-0.5 hover:shadow-soft"
+                          className="flex items-center gap-3 rounded-[1rem] border border-white bg-white p-3 text-left transition hover:-translate-y-0.5 hover:shadow-soft"
                         >
                           <img src={item.imageUrl} alt={item.name} className="h-16 w-16 rounded-[1rem] object-cover" />
                           <div className="min-w-0">
@@ -524,7 +524,7 @@ export default function StylingPage() {
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {outfit.items.map((item) => (
-                        <span key={`${outfit.id}-chip-${item.id}`} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest-800">
+                        <span key={`${outfit.id}-chip-${item.id}`} className="cf-chip bg-white text-forest-800">
                           {item.name}
                         </span>
                       ))}
@@ -532,7 +532,7 @@ export default function StylingPage() {
                   </article>
                 ))
               ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-4 text-sm leading-6 text-stone-500">
+                <div className="cf-card-muted border-dashed bg-stone-50 text-sm leading-6 text-stone-500">
                   Save a fitting profile to generate demo outfit suggestions from the live product catalog.
                 </div>
               )}
@@ -546,7 +546,7 @@ export default function StylingPage() {
 
 function DetailChip({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.25rem] bg-white px-4 py-3 shadow-sm">
+    <div className="rounded-[1rem] bg-white px-4 py-3 shadow-sm">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-2 text-sm font-medium leading-6 text-stone-800">{value}</p>
     </div>

@@ -10,6 +10,8 @@ import { CcpaEngineService } from "@/compliance/ccpa-engine.service";
 import { AgeVerificationService } from "@/compliance/age-verification.service";
 import { StripeIntegrationService } from "@/integrations/stripe.service";
 import { SupabaseIntegrationService } from "@/integrations/supabase.service";
+import { IntegrationManagementService } from "@/integrations/integration-management.service";
+import { ConnectIntegrationDto } from "@/modules/enterprise/dto/connect-integration.dto";
 
 @Injectable()
 export class EnterpriseService {
@@ -24,8 +26,21 @@ export class EnterpriseService {
     private readonly ccpaEngine: CcpaEngineService,
     private readonly ageVerification: AgeVerificationService,
     private readonly stripeIntegration: StripeIntegrationService,
-    private readonly supabaseIntegration: SupabaseIntegrationService
+    private readonly supabaseIntegration: SupabaseIntegrationService,
+    private readonly integrationManagement: IntegrationManagementService
   ) {}
+
+  integrationStatuses() {
+    return this.integrationManagement.listStatuses();
+  }
+
+  connectIntegration(provider: string, dto: ConnectIntegrationDto) {
+    return this.integrationManagement.connect(this.integrationManagement.parseId(provider), dto);
+  }
+
+  disconnectIntegration(provider: string) {
+    return this.integrationManagement.disconnect(this.integrationManagement.parseId(provider));
+  }
 
   async contracts(organizationId?: string) {
     return this.legalAgentService.generateContractBrief(organizationId);

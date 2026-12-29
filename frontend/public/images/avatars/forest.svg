@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Forest avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d8e6d7"/><stop offset="1" stop-color="#95b99c"/></linearGradient></defs>
+  <circle cx="80" cy="80" r="80" fill="url(#bg)"/>
+  <path d="M23 160c4-31 25-48 57-48s53 17 57 48" fill="#173a2a"/>
+  <path d="M51 70c0-26 12-42 31-42 20 0 32 17 32 42v21H51z" fill="#1f2421"/>
+  <ellipse cx="82" cy="78" rx="28" ry="34" fill="#a75e42"/>
+  <path d="M53 69c1-28 14-43 31-43 18 0 29 14 30 41-7-2-13-7-17-14-12 10-26 15-44 16z" fill="#20231f"/>
+  <path d="M68 86c4 4 8 6 14 6s11-2 15-6" fill="none" stroke="#743d32" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="71" cy="76" r="2.2" fill="#2b211c"/><circle cx="94" cy="76" r="2.2" fill="#2b211c"/>
+</svg>

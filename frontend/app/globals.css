@@ -235,6 +235,109 @@ html[data-accessibility="high"] body {
   @apply bg-white/85 backdrop-blur-xl;
 }
 
+@layer components {
+  .cf-page-stack {
+    @apply grid gap-6;
+  }
+
+  .cf-card {
+    @apply rounded-[1.5rem] border border-stone-200/80 bg-white p-5 shadow-soft;
+  }
+
+  .cf-card-glass {
+    @apply rounded-[1.5rem] border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl;
+  }
+
+  .cf-card-muted {
+    @apply rounded-[1.25rem] border border-stone-200 bg-sand-50 p-4;
+  }
+
+  .cf-card-stat {
+    @apply rounded-[1.25rem] bg-sand-50 p-4;
+  }
+
+  .cf-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .cf-button-pill {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .cf-button-primary {
+    @apply bg-forest-900 text-white shadow-sm hover:bg-forest-800;
+  }
+
+  .cf-button-secondary {
+    @apply border border-stone-200 bg-white text-stone-700 hover:bg-sand-50;
+  }
+
+  .cf-button-muted {
+    @apply border border-stone-200 bg-sand-50 text-stone-700 hover:bg-white;
+  }
+
+  .cf-field {
+    @apply grid gap-2 text-sm font-medium text-stone-700;
+  }
+
+  .cf-input {
+    @apply w-full rounded-2xl border-stone-200 bg-sand-50 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-forest-700 focus:ring-forest-700;
+  }
+
+  .cf-eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-forest-700;
+  }
+
+  .cf-title-lg {
+    @apply text-2xl font-semibold tracking-tight text-stone-950;
+  }
+
+  .cf-title-md {
+    @apply text-xl font-semibold tracking-tight text-stone-900;
+  }
+
+  .cf-body {
+    @apply text-sm leading-6 text-stone-600;
+  }
+
+  .cf-body-loose {
+    @apply text-sm leading-7 text-stone-600;
+  }
+
+  .cf-chip {
+    @apply rounded-full bg-sand-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-stone-700;
+  }
+
+  .cf-chip-accent {
+    @apply rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-900;
+  }
+}
+
+html[data-theme="dark"] .cf-card,
+html[data-theme="dark"] .cf-card-glass {
+  background: linear-gradient(180deg, rgba(33, 43, 50, 0.96), rgba(20, 27, 34, 0.94)) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-theme="dark"] .cf-card-muted,
+html[data-theme="dark"] .cf-card-stat,
+html[data-theme="dark"] .cf-button-secondary,
+html[data-theme="dark"] .cf-button-muted,
+html[data-theme="dark"] .cf-input,
+html[data-theme="dark"] .cf-chip {
+  background: linear-gradient(180deg, rgba(41, 51, 60, 0.96), rgba(28, 36, 44, 0.94)) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(244, 244, 245, 0.92) !important;
+}
+
+html[data-theme="dark"] .cf-button-primary {
+  background-image: linear-gradient(135deg, rgba(5, 150, 105, 1), rgba(13, 148, 136, 0.98)) !important;
+  color: rgba(255, 255, 255, 0.98) !important;
+}
+
 .dashboard-grid {
   @apply grid gap-4;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -161,6 +161,7 @@ export default function MarketplacePage() {
         price: Number(listingForm.price)
       });
       setStatus(response.message);
+      if (listingForm.wardrobe_item_id) completeChallenge("challenge-reuse");
       setListingForm({
         passport_id: "",
         wardrobe_item_id: "",
@@ -176,7 +177,7 @@ export default function MarketplacePage() {
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not create listing.");
     }
-  }, [canAccess, listingForm, refreshBootstrap, refreshWardrobe, selectedRole?.label, token]);
+  }, [canAccess, completeChallenge, listingForm, refreshBootstrap, refreshWardrobe, selectedRole?.label, token]);
 
   const completePurchase = React.useCallback(async () => {
     if (!selectedListing) {
@@ -201,7 +202,7 @@ export default function MarketplacePage() {
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not complete the order.");
     }
-  }, [refreshBootstrap, selectedListing, shippingAddress, token]);
+  }, [completeChallenge, refreshBootstrap, selectedListing, shippingAddress, token]);
 
   return (
     <FeaturePage
@@ -221,23 +222,23 @@ export default function MarketplacePage() {
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="grid gap-4">
-          <div className="rounded-shell border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl">
+          <div id="marketplace-listings" className="theme-shell cf-card-glass">
             <div className="grid gap-4 md:grid-cols-5">
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Size
                 <input
                   value={demoFilters.size}
                   onChange={(event) => setDemoFilters((current) => ({ ...current, size: event.target.value }))}
                   placeholder="S, M, L"
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 />
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Category
                 <select
                   value={demoFilters.category}
                   onChange={(event) => setDemoFilters((current) => ({ ...current, category: event.target.value }))}
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   <option value="">All categories</option>
                   {Array.from(new Set((bootstrap?.marketplace ?? []).map((listing) => listing.product.category))).map((category) => (
@@ -247,12 +248,12 @@ export default function MarketplacePage() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Condition
                 <select
                   value={demoFilters.condition}
                   onChange={(event) => setDemoFilters((current) => ({ ...current, condition: event.target.value }))}
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   <option value="">All conditions</option>
                   {["new", "excellent", "good", "fair", "repairable"].map((condition) => (
@@ -262,19 +263,19 @@ export default function MarketplacePage() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Eco impact
                 <select
                   value={demoFilters.ecoImpact}
                   onChange={(event) => setDemoFilters((current) => ({ ...current, ecoImpact: event.target.value }))}
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   <option value="">All scores</option>
                   <option value="80+">80+ score</option>
                   <option value="65+">65+ score</option>
                 </select>
               </label>
-              <label className="mt-auto inline-flex items-center gap-3 rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700">
+              <label className="cf-button cf-button-muted mt-auto justify-start">
                 <input
                   type="checkbox"
                   checked={demoFilters.nearbyPickup}
@@ -286,23 +287,23 @@ export default function MarketplacePage() {
             </div>
           </div>
 
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+          <div className="cf-card">
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem_auto]">
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Search listings
                 <input
                   value={filters.search}
                   onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))}
                   placeholder="trench, denim, tote"
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 />
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Brand
                 <select
                   value={filters.brand}
                   onChange={(event) => setFilters((current) => ({ ...current, brand: event.target.value }))}
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   <option value="">All brands</option>
                   {bootstrap?.brands.map((brand) => (
@@ -315,12 +316,12 @@ export default function MarketplacePage() {
               <button
                 type="button"
                 onClick={() => void applyFilters()}
-                className="mt-auto rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                className="cf-button cf-button-primary mt-auto"
               >
                 Filter marketplace
               </button>
             </div>
-            <p className="mt-4 text-sm leading-6 text-stone-600">{status}</p>
+            <p className="cf-body mt-4">{status}</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -329,21 +330,21 @@ export default function MarketplacePage() {
                 key={listing.id}
                 ref={listing.id === highlightedListingId ? highlightedListingRef : null}
                 className={[
-                  "overflow-hidden rounded-shell border bg-white shadow-soft transition",
+                  "overflow-hidden rounded-[1.5rem] border bg-white shadow-soft transition",
                   listing.id === highlightedListingId ? "border-emerald-300 ring-2 ring-emerald-200" : "border-stone-200"
                 ].join(" ")}
               >
                 <img src={listing.imageUrl} alt={listing.title} className="aspect-[4/4.6] w-full object-cover" />
                 <div className="grid gap-3 p-5">
                   <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full bg-sand-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest-800">
+                    <span className="cf-chip text-forest-800">
                       {listing.condition}
                     </span>
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
                       {impactLabel(listing)}
                     </span>
                     {listing.id === highlightedListingId ? (
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+                      <span className="cf-chip-accent">
                         From Fit Match
                       </span>
                     ) : null}
@@ -354,19 +355,19 @@ export default function MarketplacePage() {
                     <p className="mt-2 text-sm leading-6 text-stone-600">{listing.description}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                    <span className="cf-chip bg-stone-100">
                       {listing.sizeLabel}
                     </span>
-                    <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                    <span className="cf-chip bg-stone-100">
                       {listing.passport.circularityScore}/100 circularity
                     </span>
                     {listing.id % 2 === 0 ? (
-                      <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                      <span className="cf-chip bg-stone-100">
                         Nearby pickup
                       </span>
                     ) : null}
                   </div>
-                  <div className="grid gap-3 rounded-[1.5rem] bg-sand-50 p-4">
+                  <div className="cf-card-stat grid gap-3">
                     <Detail label="Fit guidance" value={fitGuidance(listing)} />
                     <Detail label="Material origin" value={listing.passport.countryOfOrigin} />
                     <Detail label="Repairability" value={`${listing.passport.durabilityRating}/100 durability`} />
@@ -383,14 +384,14 @@ export default function MarketplacePage() {
                     <button
                       type="button"
                       onClick={() => setPurchaseListingId(listing.id)}
-                      className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                      className="cf-button cf-button-primary"
                     >
                       Buy now
                     </button>
                     <button
                       type="button"
                       onClick={() => void openPassport(listing.passport.passportId)}
-                      className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                      className="cf-button cf-button-secondary"
                     >
                       Open passport
                     </button>
@@ -402,28 +403,28 @@ export default function MarketplacePage() {
         </div>
 
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xl font-semibold tracking-tight text-stone-900">Create verified listing</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">
-              List a garment with its passport id and optional wardrobe item id to push it directly into the live marketplace.
+          <div id="create-verified-listing" className="cf-card scroll-mt-6">
+            <h2 className="cf-title-md">Create verified listing</h2>
+            <p className="cf-body mt-2">
+              List a garment with its passport id and optional wardrobe item id to push it directly into the live marketplace. Select an existing wardrobe item to complete the Reuse Listing challenge.
               {!canAccess("marketplace.manage") ? ` ${selectedRole?.label ?? "This role"} can browse listings here but cannot publish new ones.` : ""}
             </p>
             <div className="mt-5 grid gap-4">
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Passport id
                 <input
                   value={listingForm.passport_id}
                   onChange={(event) => setListingForm((current) => ({ ...current, passport_id: event.target.value }))}
                   placeholder="DPP-EL-TRN-001"
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 />
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Wardrobe item
                 <select
                   value={listingForm.wardrobe_item_id}
                   onChange={(event) => setListingForm((current) => ({ ...current, wardrobe_item_id: event.target.value }))}
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 >
                   <option value="">Optional live wardrobe item</option>
                   {bootstrap?.user?.wardrobe.map((item) => (
@@ -433,31 +434,31 @@ export default function MarketplacePage() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Title
                 <input
                   value={listingForm.title}
                   onChange={(event) => setListingForm((current) => ({ ...current, title: event.target.value }))}
                   placeholder="Sage trench with verified passport"
-                  className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input"
                 />
               </label>
               <div className="grid gap-4 sm:grid-cols-3">
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Size
                   <input
                     value={listingForm.size_label}
                     onChange={(event) => setListingForm((current) => ({ ...current, size_label: event.target.value }))}
                     placeholder="M"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Condition
                   <select
                     value={listingForm.condition}
                     onChange={(event) => setListingForm((current) => ({ ...current, condition: event.target.value }))}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   >
                     {["new", "excellent", "good", "fair", "repairable"].map((item) => (
                       <option key={item} value={item}>
@@ -466,30 +467,30 @@ export default function MarketplacePage() {
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Price
                   <input
                     value={listingForm.price}
                     onChange={(event) => setListingForm((current) => ({ ...current, price: event.target.value }))}
                     placeholder="180"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
               </div>
-              <label className="grid gap-2 text-sm font-medium text-stone-700">
+              <label className="cf-field">
                 Description
                 <textarea
                   value={listingForm.description}
                   onChange={(event) => setListingForm((current) => ({ ...current, description: event.target.value }))}
                   placeholder="Condition notes, wear history, and styling context"
-                  className="min-h-28 rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                  className="cf-input min-h-28"
                 />
               </label>
               <button
                 type="button"
                 onClick={() => void submitListing()}
                 disabled={!canAccess("marketplace.manage")}
-                className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-45"
+                className="cf-button cf-button-primary"
               >
                 Create live listing
               </button>
@@ -502,7 +503,7 @@ export default function MarketplacePage() {
 
       {selectedListing ? (
         <div className="fixed inset-0 z-50 flex items-end bg-stone-950/40 p-4 sm:items-center sm:justify-center">
-          <div className="w-full max-w-xl rounded-shell border border-stone-200 bg-white p-5 shadow-shell">
+          <div className="w-full max-w-xl rounded-[1.5rem] border border-stone-200 bg-white p-5 shadow-shell">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">Complete purchase</p>
@@ -515,12 +516,12 @@ export default function MarketplacePage() {
             <p className="mt-3 text-sm leading-6 text-stone-600">
               Enter the shipping address for this live order. The backend will convert the listing to `sold` and return a tracking reference.
             </p>
-            <label className="mt-5 grid gap-2 text-sm font-medium text-stone-700">
+            <label className="cf-field mt-5">
               Shipping address
               <textarea
                 value={shippingAddress}
                 onChange={(event) => setShippingAddress(event.target.value)}
-                className="min-h-28 rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                className="cf-input min-h-28"
                 placeholder="Street, city, state, postal code"
               />
             </label>
@@ -528,14 +529,14 @@ export default function MarketplacePage() {
               <button
                 type="button"
                 onClick={() => void completePurchase()}
-                className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                className="cf-button cf-button-primary"
               >
                 Confirm order for {formatCurrency(selectedListing.price)}
               </button>
               <button
                 type="button"
                 onClick={() => setPurchaseListingId(null)}
-                className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                className="cf-button cf-button-secondary"
               >
                 Cancel
               </button>
@@ -549,7 +550,7 @@ export default function MarketplacePage() {
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+    <div className="rounded-[1rem] bg-white px-3 py-3 shadow-sm">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-2 text-sm font-medium leading-6 text-stone-800">{value}</p>
     </div>

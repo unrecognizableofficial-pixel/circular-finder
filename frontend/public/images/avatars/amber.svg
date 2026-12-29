@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Amber avatar">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f4e3bc"/><stop offset="1" stop-color="#e3ba72"/></linearGradient></defs>
+  <circle cx="80" cy="80" r="80" fill="url(#bg)"/>
+  <path d="M22 160c5-31 26-48 58-48s54 17 58 48" fill="#8e6b86"/>
+  <path d="M46 68c0-27 13-43 35-43 23 0 36 17 36 43v43H46z" fill="#3b2a23"/>
+  <ellipse cx="81" cy="78" rx="28" ry="34" fill="#e1a77f"/>
+  <path d="M48 65c1-26 14-40 33-40 22 0 34 16 35 41-9-3-16-10-20-20-12 12-26 18-48 19z" fill="#362721"/>
+  <path d="M68 89c4 4 8 6 13 6s10-2 14-6" fill="none" stroke="#a86f58" stroke-linecap="round" stroke-width="3"/>
+  <circle cx="70" cy="76" r="2.2" fill="#392820"/><circle cx="93" cy="76" r="2.2" fill="#392820"/>
+</svg>

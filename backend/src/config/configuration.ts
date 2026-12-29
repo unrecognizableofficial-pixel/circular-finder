@@ -12,7 +12,20 @@ export default () => ({
     accessSecret: process.env.JWT_ACCESS_SECRET ?? "change-me-access",
     refreshSecret: process.env.JWT_REFRESH_SECRET ?? "change-me-refresh",
     accessTtl: process.env.JWT_ACCESS_TTL ?? "15m",
-    refreshTtl: process.env.JWT_REFRESH_TTL ?? "30d"
+    refreshTtl: process.env.JWT_REFRESH_TTL ?? "30d",
+    oauth: {
+      publicApiUrl: process.env.OAUTH_PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? "4000"}/${process.env.API_PREFIX ?? "api"}`,
+      frontendUrl: process.env.OAUTH_FRONTEND_URL ?? (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",")[0].trim(),
+      googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      appleClientId: process.env.APPLE_CLIENT_ID ?? "",
+      appleTeamId: process.env.APPLE_TEAM_ID ?? "",
+      appleKeyId: process.env.APPLE_KEY_ID ?? "",
+      applePrivateKey: process.env.APPLE_PRIVATE_KEY ?? "",
+      facebookClientId: process.env.FACEBOOK_CLIENT_ID ?? "",
+      facebookClientSecret: process.env.FACEBOOK_CLIENT_SECRET ?? "",
+      facebookGraphVersion: process.env.FACEBOOK_GRAPH_VERSION ?? "v27.0"
+    }
   },
   redis: {
     url: process.env.REDIS_URL ?? "redis://localhost:6379"

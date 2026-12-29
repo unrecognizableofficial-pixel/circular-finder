@@ -23,11 +23,13 @@ import {
   getDemoOutfits,
   getDemoPassport,
   getDemoSuppliers,
-  getDemoWardrobe
+  getDemoWardrobe,
+  updateDemoProfile
 } from "@/lib/demo-api";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:4000/api";
 const NORMALIZED_API_BASE_URL = API_BASE_URL.endsWith("/") ? API_BASE_URL : `${API_BASE_URL}/`;
+export type OAuthProvider = "google" | "apple" | "facebook";
 
 type RequestOptions = RequestInit & {
   token?: string;
@@ -123,6 +125,7 @@ type BackendProfile = {
   bio?: string | null;
   location?: string | null;
   nearbyEnabled?: boolean;
+  stylePreferences?: { tags?: string[] } | string[] | null;
   trustScore?: number;
   reputationScore?: number;
   impactPoints?: number;
@@ -237,6 +240,7 @@ export type TrustCenterPayload = {
       provider: string;
       url: string;
       message: string;
+      configured?: boolean;
     }>;
   };
 };
@@ -249,6 +253,27 @@ export type UserSettingRecord = {
   value: Record<string, unknown>;
 };
 
+export type ManagedIntegrationId = "stripe" | "supabase";
+export type ManagedIntegrationStatus = {
+  id: ManagedIntegrationId;
+  name: string;
+  description: string;
+  state: "connected" | "disconnected" | "unavailable";
+  credentialSource: "environment" | "managed" | null;
+  canConnect: boolean;
+  canDisconnect: boolean;
+  publishableKeyConfigured?: boolean;
+  endpoint?: string;
+  message: string;
+};
+
+export type IntegrationCredentials = {
+  secretKey?: string;
+  publishableKey?: string;
+  url?: string;
+  serviceRoleKey?: string;
+};
+
 class ApiError extends Error {
   status: number;
   payload: unknown;
@@ -259,6 +284,10 @@ class ApiError extends Error {
     this.status = status;
     this.payload = payload;
   }
+}
+
+export function isForbiddenApiError(error: unknown) {
+  return error instanceof ApiError && error.status === 403;
 }
 
 const remoteCatalogCache = new Map<string, BackendProduct[]>();
@@ -366,8 +395,9 @@ const demoTrustCenter: TrustCenterPayload = {
     passwordReset: true,
     emailVerification: true,
     oauthProviders: [
-      { provider: "google", url: "https://auth.circularfinder.demo/google", message: "google OAuth scaffold is ready for client credentials." },
-      { provider: "apple", url: "https://auth.circularfinder.demo/apple", message: "apple OAuth scaffold is ready for client credentials." }
+      { provider: "google", url: `${API_BASE_URL}/auth/oauth/google`, configured: false, message: "Google sign-in needs provider credentials." },
+      { provider: "apple", url: `${API_BASE_URL}/auth/oauth/apple`, configured: false, message: "Apple sign-in needs provider credentials." },
+      { provider: "facebook", url: `${API_BASE_URL}/auth/oauth/facebook`, configured: false, message: "Facebook sign-in needs provider credentials." }
     ]
   }
 };
@@ -669,7 +699,13 @@ function adaptUserProfile(profile: BackendProfile): UserProfile {
     id: toFrontendId(profile.user?.id ?? profile.userId),
     fullName: profile.user?.fullName ?? profile.displayName,
     email: profile.user?.email ?? `${profile.userId}@circularfinder.demo`,
-    role: roleKey
+    role: roleKey,
+    bio: profile.bio ?? "",
+    location: profile.location ?? "",
+    nearbyEnabled: profile.nearbyEnabled ?? false,
+    stylePreferences: Array.isArray(profile.stylePreferences)
+      ? profile.stylePreferences
+      : profile.stylePreferences?.tags ?? []
   };
 }
 
@@ -805,6 +841,25 @@ export async function register(fullName: string, email: string, password: string
         })
       ),
     () => demoRegister(fullName, email)
+  );
+}
+
+export function beginOAuth(provider: OAuthProvider) {
+  if (typeof window === "undefined") {
+    throw new Error("Social sign-in can only start in a browser.");
+  }
+  if (shouldUseDemoApi()) {
+    throw new Error("Social sign-in is not available in the static demo. Use email and password instead.");
+  }
+  window.location.assign(new URL(`auth/oauth/${provider}`, NORMALIZED_API_BASE_URL).toString());
+}
+
+export async function exchangeOAuthCode(code: string) {
+  return normalizeAuthResponse(
+    await request<BackendAuthResponse>("/auth/oauth/exchange", {
+      method: "POST",
+      body: JSON.stringify({ code })
+    })
   );
 }
 
@@ -1078,6 +1133,57 @@ export async function fetchMySettings(token: string): Promise<UserSettingRecord[
     () => request<UserSettingRecord[]>("/settings", { token }),
     () => []
   );
+}
+
+export async function fetchMyProfile(token: string): Promise<UserProfile> {
+  const profile = await request<BackendProfile>("/profiles/me", { token });
+  return adaptUserProfile(profile);
+}
+
+export async function updateMyProfile(
+  token: string,
+  profile: Pick<UserProfile, "fullName" | "bio" | "location" | "nearbyEnabled" | "stylePreferences">
+): Promise<UserProfile> {
+  return withDemoFallback(
+    async () => {
+      const updated = await request<BackendProfile>("/profiles/me", {
+        method: "PATCH",
+        token,
+        body: JSON.stringify({
+          displayName: profile.fullName,
+          bio: profile.bio,
+          location: profile.location,
+          nearbyEnabled: profile.nearbyEnabled,
+          stylePreferences: profile.stylePreferences
+        })
+      });
+      return adaptUserProfile(updated);
+    },
+    () => updateDemoProfile(profile)
+  );
+}
+
+export async function fetchManagedIntegrations(token: string): Promise<ManagedIntegrationStatus[]> {
+  return request<ManagedIntegrationStatus[]>("/enterprise/integrations", { token });
+}
+
+export async function connectManagedIntegration(
+  token: string,
+  id: ManagedIntegrationId,
+  credentials: IntegrationCredentials
+): Promise<ManagedIntegrationStatus[]> {
+  return request<ManagedIntegrationStatus[]>(`/enterprise/integrations/${id}`, {
+    method: "POST",
+    token,
+    body: JSON.stringify(credentials)
+  });
+}
+
+export async function disconnectManagedIntegration(token: string, id: ManagedIntegrationId): Promise<ManagedIntegrationStatus[]> {
+  return request<ManagedIntegrationStatus[]>(`/enterprise/integrations/${id}`, {
+    method: "DELETE",
+    token
+  });
 }
 
 export async function saveMySetting(token: string, key: string, value: Record<string, unknown>) {

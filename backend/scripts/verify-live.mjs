@@ -83,8 +83,8 @@ await step("Health", async () => {
 
 await step("Auth Public Endpoints", async () => {
   const [google, apple, verifyEmail] = await Promise.all([
-    request("GET", "/auth/oauth/google"),
-    request("GET", "/auth/oauth/apple"),
+    request("GET", "/auth/oauth-config/google"),
+    request("GET", "/auth/oauth-config/apple"),
     request("GET", "/auth/verify-email/demo-token")
   ]);
   ensure(google?.provider === "google", "Google OAuth bootstrap failed.");

@@ -1,17 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MessageSquare, QrCode, Send, UserPlus, X } from "lucide-react";
 import { FeaturePage } from "@/components/feature-page";
 import { usePlatform } from "@/components/platform-state";
 
 export default function TailoredProfiles() {
-  const { discoveryProfiles, followedProfileIds, toggleFollowProfile } = usePlatform();
+  const { discoveryProfiles, followedProfileIds, toggleFollowProfile, canAccess } = usePlatform();
+  const canEngage = canAccess("social.grow");
   const [selectedProfileId, setSelectedProfileId] = useState(discoveryProfiles[0]?.id ?? "");
   const [openProfileId, setOpenProfileId] = useState("");
   const [messageProfileId, setMessageProfileId] = useState("");
   const [messageDraft, setMessageDraft] = useState("");
   const [messageStatus, setMessageStatus] = useState("");
+
+  useEffect(() => {
+    if (!canEngage) {
+      setMessageProfileId("");
+      setMessageDraft("");
+    }
+  }, [canEngage]);
 
   const selectedProfile = useMemo(() => discoveryProfiles.find((profile) => profile.id === selectedProfileId) ?? discoveryProfiles[0], [discoveryProfiles, selectedProfileId]);
   const openProfile = useMemo(() => discoveryProfiles.find((profile) => profile.id === openProfileId) ?? null, [discoveryProfiles, openProfileId]);
@@ -64,7 +72,7 @@ export default function TailoredProfiles() {
       ]}
     >
       {messageStatus ? (
-        <div className="mb-4 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+        <div className="mb-4 rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
           {messageStatus}
         </div>
       ) : null}
@@ -75,64 +83,68 @@ export default function TailoredProfiles() {
                 return (
               <article
                 key={profile.id}
-                className="rounded-shell border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl"
+                className="theme-shell cf-card-glass flex h-full flex-col"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className={`flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-gradient-to-br ${profile.tone} text-lg font-semibold text-white`}>
                     {profile.initials}
                   </div>
-                  <span className="rounded-full bg-sand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                  <span className="cf-chip">
                     {profile.group}
                   </span>
                 </div>
 
                 <div className="mt-5">
-                  <h2 className="text-xl font-semibold tracking-tight text-stone-950">{profile.name}</h2>
+                  <h2 className="cf-title-md text-stone-950">{profile.name}</h2>
                   <p className="mt-1 text-sm text-stone-500">
                     {profile.roleLabel} • {profile.location}
                   </p>
                 </div>
 
-                <p className="mt-4 text-sm leading-6 text-stone-600">{profile.summary}</p>
+                <p className="cf-body mt-4">{profile.summary}</p>
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   {profile.tags.map((tag) => (
-                    <span key={tag} className="rounded-full bg-sand-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest-800">
+                    <span key={tag} className="cf-chip text-forest-800">
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="mt-5 grid gap-3 rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+                <div className="cf-card-muted mt-5 grid gap-3">
                   <ProfileStat label="Mutuals" value={profile.mutualConnections.toString()} />
                   <ProfileStat label="Reputation" value={`${profile.reputationScore}/100`} />
                   <ProfileStat label="Followers" value={profile.followers.toLocaleString()} />
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFollowProfile(profile.id)}
-                    className={[
-                      "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium",
-                      followed ? "bg-forest-900 text-white" : "bg-white text-stone-700 shadow-sm"
-                    ].join(" ")}
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    {followed ? "Following" : "Follow"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleMessage(profile.id)}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-sm"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    Message
-                  </button>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  {canEngage ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleFollowProfile(profile.id)}
+                        className={[
+                          "cf-button-pill px-4 py-2",
+                          followed ? "cf-button-primary" : "cf-button-secondary"
+                        ].join(" ")}
+                      >
+                        <UserPlus className="h-4 w-4" />
+                        {followed ? "Following" : "Follow"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMessage(profile.id)}
+                        className="cf-button-pill cf-button-secondary px-4 py-2"
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                        Message
+                      </button>
+                    </>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => handleOpenProfile(profile.id)}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-sm"
+                    className="cf-button-pill cf-button-secondary px-4 py-2"
                   >
                     <QrCode className="h-4 w-4" />
                     Open profile
@@ -145,49 +157,49 @@ export default function TailoredProfiles() {
 
         <aside className="grid gap-4">
           {selectedProfile ? (
-            <div className="rounded-shell border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Profile spotlight</p>
+            <div className="theme-shell cf-card-glass">
+              <p className="cf-eyebrow">Profile spotlight</p>
               <div className="mt-4 flex items-center gap-4">
                 <div className={`flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-gradient-to-br ${selectedProfile.tone} text-lg font-semibold text-white`}>
                   {selectedProfile.initials}
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-stone-950">{selectedProfile.name}</h2>
+                  <h2 className="cf-title-md text-stone-950">{selectedProfile.name}</h2>
                   <p className="mt-1 text-sm text-stone-500">
                     {selectedProfile.handle} • {selectedProfile.location}
                   </p>
                 </div>
               </div>
-              <p className="mt-4 text-sm leading-6 text-stone-600">{selectedProfile.summary}</p>
+              <p className="cf-body mt-4">{selectedProfile.summary}</p>
               <div className="mt-4 grid gap-3">
-                <div className="rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
+                <div className="cf-card-stat px-4 py-3 text-sm text-stone-700">
                   Reputation {selectedProfile.reputationScore}/100 • {selectedProfile.followers.toLocaleString()} followers
                 </div>
-                <div className="rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
+                <div className="cf-card-stat px-4 py-3 text-sm text-stone-700">
                   Mutual connections {selectedProfile.mutualConnections} • Nearby {selectedProfile.nearby ? "Yes" : "No"}
                 </div>
               </div>
             </div>
           ) : null}
 
-          <div className="rounded-shell border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Discovery signals</p>
-            <h2 className="mt-3 text-xl font-semibold tracking-tight text-stone-950">Why these profiles appear</h2>
+          <div className="theme-shell cf-card-glass">
+            <p className="cf-eyebrow">Discovery signals</p>
+            <h2 className="cf-title-md mt-3 text-stone-950">Why these profiles appear</h2>
             <div className="mt-4 grid gap-3">
               {["Mutual connections", "Reputation score", "Role similarity", "Nearby marketplace activity", "Verified trust signals"].map((item) => (
-                <div key={item} className="rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
+                <div key={item} className="cf-card-stat px-4 py-3 text-sm text-stone-700">
                   {item}
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-shell border border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Quick actions</p>
-            <h2 className="mt-3 text-xl font-semibold tracking-tight text-stone-950">Network growth tools</h2>
+          <div className="theme-shell cf-card-glass">
+            <p className="cf-eyebrow">Quick actions</p>
+            <h2 className="cf-title-md mt-3 text-stone-950">Network growth tools</h2>
             <div className="mt-4 grid gap-3">
               {["Priority follow prompts", "Quick message actions", "QR handoff for networking"].map((item) => (
-                <div key={item} className="rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
+                <div key={item} className="cf-card-stat px-4 py-3 text-sm text-stone-700">
                   {item}
                 </div>
               ))}
@@ -198,14 +210,14 @@ export default function TailoredProfiles() {
 
       {openProfile ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-[2rem] border border-white/70 bg-white/95 p-6 shadow-[0_40px_120px_rgba(17,24,39,0.18)] backdrop-blur-xl">
+          <div className="w-full max-w-2xl rounded-[1.5rem] border border-white/70 bg-white/95 p-6 shadow-[0_40px_120px_rgba(17,24,39,0.18)] backdrop-blur-xl">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className={`flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-gradient-to-br ${openProfile.tone} text-lg font-semibold text-white`}>
                   {openProfile.initials}
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">{openProfile.group}</p>
+                  <p className="cf-eyebrow">{openProfile.group}</p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-950">{openProfile.name}</h2>
                   <p className="mt-1 text-sm text-stone-500">
                     {openProfile.handle} • {openProfile.roleLabel}
@@ -222,7 +234,7 @@ export default function TailoredProfiles() {
               </button>
             </div>
 
-            <p className="mt-5 text-sm leading-6 text-stone-600">{openProfile.summary}</p>
+            <p className="cf-body mt-5">{openProfile.summary}</p>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               <ProfileStat label="Mutuals" value={openProfile.mutualConnections.toString()} />
@@ -231,16 +243,16 @@ export default function TailoredProfiles() {
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[1.5rem] bg-sand-50 p-4 text-sm leading-6 text-stone-700">
+              <div className="cf-card-stat text-sm leading-6 text-stone-700">
                 <p className="text-[11px] uppercase tracking-[0.18em] text-forest-700">Location</p>
                 <p className="mt-2">{openProfile.location}</p>
                 <p className="mt-1">{openProfile.nearby ? "Nearby marketplace activity is active." : "Remote connection with strong trust signals."}</p>
               </div>
-              <div className="rounded-[1.5rem] bg-sand-50 p-4 text-sm leading-6 text-stone-700">
+              <div className="cf-card-stat text-sm leading-6 text-stone-700">
                 <p className="text-[11px] uppercase tracking-[0.18em] text-forest-700">Tags</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {openProfile.tags.map((tag) => (
-                    <span key={`${openProfile.id}-${tag}`} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                    <span key={`${openProfile.id}-${tag}`} className="cf-chip bg-white">
                       {tag}
                     </span>
                   ))}
@@ -248,14 +260,14 @@ export default function TailoredProfiles() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+            {canEngage ? <div className="mt-6 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setOpenProfileId("");
                   handleMessage(openProfile.id);
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm"
+                className="cf-button-pill cf-button-primary"
               >
                 <MessageSquare className="h-4 w-4" />
                 Message
@@ -265,24 +277,28 @@ export default function TailoredProfiles() {
                 onClick={() => {
                   toggleFollowProfile(openProfile.id);
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-stone-700 shadow-sm"
+                className="cf-button-pill cf-button-secondary"
               >
                 <UserPlus className="h-4 w-4" />
                 {followedProfileIds.includes(openProfile.id) ? "Following" : "Follow"}
               </button>
-            </div>
+            </div> : (
+              <p className="mt-5 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-600">
+                Read-only profile review. Follow and messaging actions require community growth access.
+              </p>
+            )}
           </div>
         </div>
       ) : null}
 
       {messageProfile ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/95 p-6 shadow-[0_40px_120px_rgba(17,24,39,0.18)] backdrop-blur-xl">
+          <div className="w-full max-w-xl rounded-[1.5rem] border border-white/70 bg-white/95 p-6 shadow-[0_40px_120px_rgba(17,24,39,0.18)] backdrop-blur-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Quick message</p>
+                <p className="cf-eyebrow">Quick message</p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-950">Message {messageProfile.name}</h2>
-                <p className="mt-2 text-sm leading-6 text-stone-600">Draft an intro note to keep the Tailored Profiles networking flow visible in the demo.</p>
+                <p className="cf-body mt-2">Draft an intro note to keep the Tailored Profiles networking flow visible in the demo.</p>
               </div>
               <button
                 type="button"
@@ -298,14 +314,14 @@ export default function TailoredProfiles() {
               value={messageDraft}
               onChange={(event) => setMessageDraft(event.target.value)}
               rows={6}
-              className="mt-5 w-full rounded-[1.5rem] border border-stone-200 bg-sand-50 px-4 py-4 text-sm leading-6 text-stone-800"
+              className="cf-input mt-5 min-h-36"
             />
 
             <div className="mt-5 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={sendMessage}
-                className="inline-flex items-center gap-2 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm"
+                className="cf-button-pill cf-button-primary"
               >
                 <Send className="h-4 w-4" />
                 Save draft
@@ -313,7 +329,7 @@ export default function TailoredProfiles() {
               <button
                 type="button"
                 onClick={() => setMessageProfileId("")}
-                className="rounded-full bg-white px-4 py-2.5 text-sm font-medium text-stone-700 shadow-sm"
+                className="cf-button-pill cf-button-secondary"
               >
                 Close
               </button>
@@ -327,7 +343,7 @@ export default function TailoredProfiles() {
 
 function ProfileStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+    <div className="rounded-[1rem] bg-white px-3 py-3 shadow-sm">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-2 text-base font-semibold tracking-tight text-stone-950">{value}</p>
     </div>

@@ -2,17 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight, MoonStar, ShieldCheck, SunMedium, UserCog, Volume2, Waves } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, BarChart3, MoonStar, Palette, ShieldCheck, Store, SunMedium, Truck, UserCog, UsersRound, Volume2, Waves } from "lucide-react";
 import { FeaturePage } from "@/components/feature-page";
+import IntegrationManagementPanel from "@/components/integration-management-panel";
 import { usePlatform } from "@/components/platform-state";
 import { LogoGlowCounter, StreakLogo } from "@/components/streak-logo";
 
 export default function SettingsDemo() {
   const {
     bootstrap,
+    token,
     roles,
     selectedRoleId,
+    selectedRole,
+    accountRole,
+    refreshAccountProfile,
     selectRole,
+    canAccess,
     bodyProfiles,
     streak,
     themeMode,
@@ -24,6 +30,18 @@ export default function SettingsDemo() {
     accessibilityMode,
     setAccessibilityMode
   } = usePlatform();
+
+  const currentRole = token ? accountRole : selectedRole;
+  const roleSettings = [
+    { label: "Fit & style", description: "Manage saved fit profiles and styling preferences.", href: "/styling", icon: Palette, available: canAccess("style.use") },
+    { label: "Community", description: "Open the social feed and creator growth tools.", href: "/feed", icon: UsersRound, available: canAccess("social.grow") },
+    { label: "Marketplace operations", description: "Manage listings, inventory, and orders.", href: "/marketplace", icon: Store, available: canAccess("marketplace.manage") || canAccess("inventory.manage") || canAccess("orders.manage") },
+    { label: "Supplier network", description: "Review supplier sourcing and verification details.", href: "/suppliers", icon: Truck, available: canAccess("supplier.view") },
+    { label: "Compliance", description: "Review policy, training, and account enforcement tools.", href: "/trust#permissions", icon: BadgeCheck, available: canAccess("compliance.review") || canAccess("training.assign") },
+    { label: "Governance", description: "Manage brand policy, approvals, and protected controls.", href: "/trust#legal-hub", icon: ShieldCheck, available: canAccess("governance.manage") },
+    { label: "Role impact", description: "Review the impact measures available to this role.", href: "/impact", icon: BarChart3, available: canAccess("analytics.role") }
+  ].filter((setting) => setting.available);
+  const canManageIntegrations = canAccess("governance.manage") || canAccess("compliance.review");
 
   const [status, setStatus] = React.useState("Your demo controls update the full Circular Finder experience in real time.");
 
@@ -39,13 +57,13 @@ export default function SettingsDemo() {
   return (
     <FeaturePage
       eyebrow="Settings"
-      title="Personalize the Circular Finder demo"
-      description="Tune the experience, switch roles, and manage your presentation controls here. Trust, privacy, and policy tools now live in their own dedicated Trust Center."
+      title={token ? "Account settings for your assigned role" : "Personalize the Circular Finder demo"}
+      description={token ? "Manage personal preferences and the tools available to your assigned account role." : "Tune the experience, switch demo roles, and manage your presentation controls here. Trust, privacy, and policy tools now live in their own dedicated Trust Center."}
       highlights={["Light mode", "Dark mode", "Trust Center"]}
       steps={[
         "Pick the theme and sound settings you want first.",
         "Turn on Accessibility mode if you want the easiest reading view.",
-        "Change roles here if you want to test the app from another perspective."
+        token ? "Role permissions refresh from your account and apply across the platform." : "Change roles here if you want to test the app from another perspective."
       ]}
       actions={[
         { href: "/dashboard", label: "Go to Home Dashboard" },
@@ -54,11 +72,11 @@ export default function SettingsDemo() {
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <section className="grid gap-4">
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
+          <article className="theme-shell cf-card-glass p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Experience mode</p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Theme, sound, and motion controls</h2>
+                <p className="cf-eyebrow">Experience mode</p>
+                <h2 className="cf-title-lg mt-3">Theme, sound, and motion controls</h2>
               </div>
               <Waves className="h-5 w-5 text-forest-700" />
             </div>
@@ -112,7 +130,7 @@ export default function SettingsDemo() {
                     setAccessibilityMode(!accessibilityMode);
                     setStatus(!accessibilityMode ? "Accessibility mode is enabled." : "Accessibility mode is disabled.");
                   }}
-                  className="rounded-full bg-white px-4 py-3 text-sm font-semibold text-stone-950"
+                  className="cf-button-pill bg-white text-stone-950"
                 >
                   {accessibilityMode ? "Turn off" : "Turn on"}
                 </button>
@@ -120,11 +138,56 @@ export default function SettingsDemo() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
+          <article className="theme-shell cf-card-glass p-5 sm:p-6" aria-labelledby="profile-settings-title">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Role switcher</p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Change perspective without resetting the demo</h2>
+                <p className="cf-eyebrow">Profile Settings</p>
+                <h2 id="profile-settings-title" className="cf-title-lg mt-2">Settings for your role</h2>
+                <p className="cf-body mt-2">Personal account details stay available to every role. Role tools below follow the active permissions.</p>
+              </div>
+              <UserCog className="h-5 w-5 shrink-0 text-forest-700" />
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">Current role</p>
+              {currentRole ? (
+                <>
+                  <p className="mt-1 text-base font-semibold text-stone-950">{currentRole.label}</p>
+                  <p className="mt-1 text-sm leading-6 text-stone-600">{currentRole.summary}</p>
+                </>
+              ) : (
+                <p className="mt-2 animate-pulse text-sm text-stone-500">Loading assigned role and permissions…</p>
+              )}
+            </div>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <TrustShortcut
+                title="Personal profile"
+                description="Your name, email, account status, activity, and fit profiles remain available regardless of role."
+                href="/profile"
+              />
+              {roleSettings.map(({ label, description, href, icon: Icon }) => (
+                <Link key={label} href={href} className="cf-card-muted block transition hover:bg-white">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 text-base font-semibold tracking-tight text-stone-950"><Icon className="h-4 w-4 text-forest-700" />{label}</span>
+                    <ArrowUpRight className="h-4 w-4 text-stone-500" />
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-stone-600">{description}</p>
+                </Link>
+              ))}
+            </div>
+            {!roleSettings.length && currentRole ? (
+              <p className="mt-3 rounded-2xl border border-dashed border-stone-200 px-4 py-4 text-sm text-stone-600">No additional role-specific settings are available.</p>
+            ) : null}
+          </article>
+
+          {canManageIntegrations ? <IntegrationManagementPanel token={token} onAccessDenied={refreshAccountProfile} /> : null}
+
+          {!token ? <article className="theme-shell cf-card-glass p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="cf-eyebrow">Role switcher</p>
+                <h2 className="cf-title-lg mt-3">Change perspective without resetting the demo</h2>
               </div>
               <UserCog className="h-5 w-5 text-forest-700" />
             </div>
@@ -148,12 +211,12 @@ export default function SettingsDemo() {
                 </button>
               ))}
             </div>
-          </article>
+          </article> : null}
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Trust Center</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Trust, privacy, and policy tools</h2>
-            <p className="mt-4 text-sm leading-7 text-stone-600">
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Trust Center</p>
+            <h2 className="cf-title-lg mt-3">Trust, privacy, and policy tools</h2>
+            <p className="cf-body-loose mt-4">
               Trust, privacy, and policy tools are now visible across the Circular Finder demo in their own dedicated page, so Settings can stay focused on personalization.
             </p>
 
@@ -173,9 +236,9 @@ export default function SettingsDemo() {
         </section>
 
         <section className="grid gap-4">
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Streak identity</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Widget and push preview</h2>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Streak identity</p>
+            <h2 className="cf-title-lg mt-3">Widget and push preview</h2>
 
             <LogoGlowCounter
               days={streak.days}
@@ -210,12 +273,12 @@ export default function SettingsDemo() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Saved fitting profiles</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Fit-ready profiles in this session</h2>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Saved fitting profiles</p>
+            <h2 className="cf-title-lg mt-3">Fit-ready profiles in this session</h2>
             <div className="mt-5 grid gap-3">
               {bodyProfiles.map((profile) => (
-                <div key={profile.id} className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+                <div key={profile.id} className="cf-card-muted">
                   <p className="text-sm font-semibold text-stone-950">{profile.name}</p>
                   <p className="mt-2 text-sm leading-6 text-stone-600">
                     {profile.heightCm} cm • {profile.preferredFit} fit • {profile.stylePreferences.join(", ")}
@@ -225,9 +288,9 @@ export default function SettingsDemo() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Connected session</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Account snapshot</h2>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Connected session</p>
+            <h2 className="cf-title-lg mt-3">Account snapshot</h2>
             <div className="mt-5 grid gap-3">
               <SessionStat label="Current user" value={bootstrap?.user?.profile.fullName ?? "Demo session"} />
               <SessionStat label="Email" value={bootstrap?.user?.profile.email ?? "local demo only"} />
@@ -236,10 +299,10 @@ export default function SettingsDemo() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Demo status</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">What changed</h2>
-            <p className="mt-4 text-sm leading-7 text-stone-600">{status}</p>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Demo status</p>
+            <h2 className="cf-title-lg mt-3">What changed</h2>
+            <p className="cf-body-loose mt-4">{status}</p>
           </article>
         </section>
       </div>
@@ -265,7 +328,7 @@ function ToggleCard({
       type="button"
       onClick={onClick}
       className={[
-        "rounded-[1.75rem] border p-5 text-left transition",
+        "rounded-[1.25rem] border p-5 text-left transition",
         active ? "border-forest-900 bg-forest-900 text-white shadow-soft" : "border-stone-200 bg-sand-50 text-stone-700 hover:bg-white"
       ].join(" ")}
     >
@@ -283,7 +346,7 @@ function ToggleCard({
 
 function TrustShortcut({ title, description, href }: { title: string; description: string; href: string }) {
   return (
-    <Link href={href} className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4 transition hover:bg-white">
+    <Link href={href} className="cf-card-muted block transition hover:bg-white">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-base font-semibold tracking-tight text-stone-950">{title}</h3>
         <ArrowUpRight className="h-4 w-4 text-stone-500" />
@@ -295,7 +358,7 @@ function TrustShortcut({ title, description, href }: { title: string; descriptio
 
 function SessionStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+    <div className="cf-card-muted">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-stone-950">{label}</p>
         <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">{value}</span>

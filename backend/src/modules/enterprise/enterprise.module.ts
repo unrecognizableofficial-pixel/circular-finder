@@ -8,6 +8,8 @@ import { CcpaEngineService } from "@/compliance/ccpa-engine.service";
 import { AgeVerificationService } from "@/compliance/age-verification.service";
 import { StripeIntegrationService } from "@/integrations/stripe.service";
 import { SupabaseIntegrationService } from "@/integrations/supabase.service";
+import { IntegrationManagementService } from "@/integrations/integration-management.service";
+import { EncryptionLayerService } from "@/security/encryption-layer.service";
 
 @Module({
   imports: [AiAgentsModule, PassportsModule],
@@ -18,7 +20,9 @@ import { SupabaseIntegrationService } from "@/integrations/supabase.service";
     CcpaEngineService,
     AgeVerificationService,
     StripeIntegrationService,
-    SupabaseIntegrationService
+    SupabaseIntegrationService,
+    IntegrationManagementService,
+    EncryptionLayerService
   ],
   exports: [EnterpriseService]
 })

@@ -55,8 +55,10 @@ export default function ComplianceTrainingModal() {
     trainingModules,
     updateTrainingModuleProgress,
     accountFrozen,
-    restoreAccess
+    restoreAccess,
+    canAccess
   } = usePlatform();
+  const canRestoreAccess = canAccess("governance.manage");
   const videoModules = React.useMemo(
     () => trainingModules.filter((module): module is (typeof trainingModules)[number] & { id: TrainingVideoLessonId } => isTrainingVideoLesson(module.id)),
     [trainingModules]
@@ -129,10 +131,10 @@ export default function ComplianceTrainingModal() {
 
     completeTrainingModule();
 
-    if (accountFrozen) {
+    if (accountFrozen && canRestoreAccess) {
       restoreAccess();
     }
-  }, [accountFrozen, allTrainingComplete, completeTrainingModule, restoreAccess]);
+  }, [accountFrozen, allTrainingComplete, canRestoreAccess, completeTrainingModule, restoreAccess]);
 
   const primaryPanelEyebrow = activeLesson ? "Actual video tutorial" : "Policy certification";
   const primaryPanelTitle = activeLesson ? activeLesson.title : activeModule?.title ?? "Policy certification";
@@ -399,10 +401,18 @@ export default function ComplianceTrainingModal() {
                 disabled={!allTrainingComplete}
                 className="rounded-[1.5rem] bg-forest-900 p-4 text-left text-white shadow-soft transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-stone-400 disabled:hover:translate-y-0"
               >
-                <p className="text-sm font-semibold">{accountFrozen ? "Complete certification and restore access" : "Complete module now"}</p>
+                <p className="text-sm font-semibold">
+                  {accountFrozen
+                    ? canRestoreAccess
+                      ? "Complete certification and restore access"
+                      : "Complete certification"
+                    : "Complete module now"}
+                </p>
                 <p className="mt-2 text-sm text-white/75">
                   {allTrainingComplete
-                    ? "Training, certification, and acknowledgment are complete."
+                    ? accountFrozen && !canRestoreAccess
+                      ? "Training is complete. A Master Brand Admin must restore access."
+                      : "Training, certification, and acknowledgment are complete."
                     : "Available after all three video lessons and the certification quiz are passed."}
                 </p>
               </button>

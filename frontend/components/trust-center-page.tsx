@@ -48,7 +48,8 @@ const defaultPreferences: PreferenceState = {
 };
 
 export default function TrustCenterPage() {
-  const { bootstrap, token, selectedRole, logout } = usePlatform();
+  const { bootstrap, token, selectedRole, accountRole, logout } = usePlatform();
+  const currentRole = token ? accountRole : selectedRole;
   const [status, setStatus] = React.useState("Trust, privacy, and policy tools are now visible across the Circular Finder demo.");
   const [trustCenter, setTrustCenter] = React.useState<TrustCenterPayload | null>(null);
   const [liveSettings, setLiveSettings] = React.useState<UserSettingRecord[]>([]);
@@ -156,7 +157,7 @@ export default function TrustCenterPage() {
 
     const payload = {
       exportedAt: new Date().toISOString(),
-      role: selectedRole?.label ?? "No role selected",
+      role: currentRole?.label ?? "Loading assigned role",
       session: bootstrap?.user?.profile ?? null,
       trustCenter,
       preferences
@@ -170,11 +171,11 @@ export default function TrustCenterPage() {
     anchor.click();
     window.URL.revokeObjectURL(url);
     setStatus("Trust summary downloaded.");
-  }, [bootstrap?.user?.profile, preferences, selectedRole?.label, trustCenter]);
+  }, [bootstrap?.user?.profile, currentRole?.label, preferences, trustCenter]);
 
   const policyHierarchy = trustCenter?.legalHub.hierarchy ?? [];
   const policyActions = trustCenter?.legalHub.governance.actions ?? [];
-  const activePermissions = selectedRole?.permissionsPreview ?? [];
+  const activePermissions = currentRole?.permissionsPreview ?? [];
   const oauthProviders = trustCenter?.accountManagement.oauthProviders ?? [];
 
   return (
@@ -195,10 +196,10 @@ export default function TrustCenterPage() {
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <section className="grid gap-4">
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Overview</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Trust, privacy, and policy tools are now visible across the Circular Finder demo.</h2>
-            <p className="mt-4 text-sm leading-7 text-stone-600">
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Overview</p>
+            <h2 className="cf-title-lg mt-3">Trust, privacy, and policy tools are now visible across the Circular Finder demo.</h2>
+            <p className="cf-body-loose mt-4">
               This dedicated page keeps the full trust stack together, while Settings stays focused on personalization and presentation controls.
             </p>
 
@@ -207,7 +208,7 @@ export default function TrustCenterPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="rounded-full border border-stone-200 bg-sand-50 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-white"
+                  className="cf-button-pill cf-button-muted px-4 py-2"
                 >
                   {section.label}
                 </a>
@@ -215,9 +216,9 @@ export default function TrustCenterPage() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Live readiness</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Platform trust snapshot</h2>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Live readiness</p>
+            <h2 className="cf-title-lg mt-3">Platform trust snapshot</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <SnapshotMetric label="Legal readiness" value={String(trustCenter?.legalHub.legalReadinessScore ?? "…")} />
               <SnapshotMetric label="Compliance readiness" value={String(trustCenter?.legalHub.complianceReadinessScore ?? "…")} />
@@ -225,7 +226,7 @@ export default function TrustCenterPage() {
               <SnapshotMetric label="CCPA controls" value={`${trustCenter?.privacyCenter.ccpa.readinessScore ?? "…"} / 100`} />
             </div>
 
-            <div className="mt-4 rounded-[1.5rem] bg-stone-950 p-4 text-white">
+            <div className="mt-4 rounded-[1.25rem] bg-stone-950 p-4 text-white">
               <p className="text-[11px] uppercase tracking-[0.18em] text-emerald-300">Billing integration</p>
               <p className="mt-3 text-sm leading-6 text-white/80">
                 Stripe configured: {trustCenter?.billing.stripe.integration.configured ? "Yes" : "Not yet"} · Publishable key:{" "}
@@ -234,10 +235,10 @@ export default function TrustCenterPage() {
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Status</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">What changed</h2>
-            <p className="mt-4 text-sm leading-7 text-stone-600">{status}</p>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Status</p>
+            <h2 className="cf-title-lg mt-3">What changed</h2>
+            <p className="cf-body-loose mt-4">{status}</p>
           </article>
         </section>
 
@@ -294,7 +295,7 @@ export default function TrustCenterPage() {
           >
             <div className="grid gap-3">
               {policyHierarchy.map((policy) => (
-                <article key={policy.key} className="rounded-[1.4rem] border border-stone-200 bg-sand-50 p-4">
+                <article key={policy.key} className="cf-card-muted">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Level {policy.level}</p>
                   <h3 className="mt-2 text-base font-semibold tracking-tight text-stone-950">{policy.key.replaceAll("_", " ")}</h3>
                   <p className="mt-2 text-sm leading-6 text-stone-600">{policy.description}</p>
@@ -304,13 +305,13 @@ export default function TrustCenterPage() {
 
             <div className="mt-5 flex flex-wrap gap-2">
               {policyActions.map((action) => (
-                <span key={action} className="rounded-full bg-stone-950 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+                <span key={action} className="rounded-full bg-stone-950 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white">
                   {action}
                 </span>
               ))}
             </div>
 
-            <div className="mt-5 rounded-[1.5rem] border border-emerald-200 bg-emerald-50/80 p-4 text-sm leading-6 text-emerald-950">
+            <div className="mt-5 rounded-[1.25rem] border border-emerald-200 bg-emerald-50/80 p-4 text-sm leading-6 text-emerald-950">
               {trustCenter?.app.trademark} is protected as the product identity mark for streaks, policy surfaces, and platform trust signals.{" "}
               {trustCenter?.app.copyright}
             </div>
@@ -369,15 +370,15 @@ export default function TrustCenterPage() {
             title="Show what this role can do without making people guess"
             icon={<KeyRound className="h-5 w-5 text-forest-700" />}
           >
-            <div className="rounded-[1.5rem] bg-stone-950 p-4 text-white">
+            <div className="rounded-[1.25rem] bg-stone-950 p-4 text-white">
               <p className="text-[11px] uppercase tracking-[0.18em] text-emerald-300">Active role</p>
-              <p className="mt-2 text-lg font-semibold">{selectedRole?.label ?? "No role selected"}</p>
-              <p className="mt-2 text-sm leading-6 text-white/75">{selectedRole?.summary}</p>
+              <p className="mt-2 text-lg font-semibold">{currentRole?.label ?? "Loading assigned role…"}</p>
+              <p className="mt-2 text-sm leading-6 text-white/75">{currentRole?.summary}</p>
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {activePermissions.map((permission) => (
-                <div key={permission} className="rounded-[1.35rem] border border-stone-200 bg-sand-50 p-4 text-sm font-medium text-stone-800">
+                <div key={permission} className="cf-card-muted text-sm font-medium text-stone-800">
                   {permission}
                 </div>
               ))}
@@ -514,8 +515,8 @@ export default function TrustCenterPage() {
             {oauthProviders.length ? (
               <div className="mt-5 flex flex-wrap gap-2">
                 {oauthProviders.map((provider) => (
-                  <span key={provider.provider} className="rounded-full border border-stone-200 bg-sand-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
-                    {provider.provider} OAuth scaffolded
+                  <span key={provider.provider} className="cf-chip border border-stone-200 py-2">
+                    {provider.provider} sign-in {provider.configured ? "configured" : "setup required"}
                   </span>
                 ))}
               </div>
@@ -542,7 +543,7 @@ function capitalize(value: string) {
 
 function SnapshotMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.35rem] border border-stone-200 bg-sand-50 p-4">
+    <div className="cf-card-muted">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-2 text-xl font-semibold tracking-tight text-stone-950">{value}</p>
     </div>
@@ -563,11 +564,11 @@ function TrustSection({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl scroll-mt-28">
+    <section id={id} className="theme-shell cf-card-glass scroll-mt-28 p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">{eyebrow}</p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">{title}</h2>
+          <p className="cf-eyebrow">{eyebrow}</p>
+          <h2 className="cf-title-lg mt-3">{title}</h2>
         </div>
         {icon}
       </div>
@@ -594,7 +595,7 @@ function PreferenceToggle({
       type="button"
       onClick={onToggle}
       className={[
-        "flex items-start justify-between gap-4 rounded-[1.35rem] border p-4 text-left transition",
+        "flex items-start justify-between gap-4 rounded-[1.25rem] border p-4 text-left transition",
         active ? "border-emerald-300 bg-emerald-50" : "border-stone-200 bg-sand-50 hover:bg-white"
       ].join(" ")}
     >
@@ -602,7 +603,7 @@ function PreferenceToggle({
         <p className="text-base font-semibold tracking-tight text-stone-950">{title}</p>
         <p className="mt-2 text-sm leading-6 text-stone-600">{description}</p>
       </div>
-      <span className={["rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em]", active ? "bg-emerald-900 text-white" : "bg-white text-stone-600"].join(" ")}>
+      <span className={["rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em]", active ? "bg-emerald-900 text-white" : "bg-white text-stone-600"].join(" ")}>
         {busy ? "Saving" : active ? "On" : "Off"}
       </span>
     </button>
@@ -611,7 +612,7 @@ function PreferenceToggle({
 
 function TrustBullet({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-[1.25rem] bg-sand-50 px-4 py-3 text-sm leading-6 text-stone-700">
+    <div className="flex items-start gap-3 rounded-[1.1rem] bg-sand-50 px-4 py-3 text-sm leading-6 text-stone-700">
       {icon}
       <p>{text}</p>
     </div>
@@ -620,7 +621,7 @@ function TrustBullet({ icon, text }: { icon: React.ReactNode; text: string }) {
 
 function PolicyCard({ title, summary }: { title: string; summary: string }) {
   return (
-    <article className="rounded-[1.4rem] border border-stone-200 bg-sand-50 p-4">
+    <article className="cf-card-muted">
       <h3 className="text-base font-semibold tracking-tight text-stone-950">{title}</h3>
       <p className="mt-2 text-sm leading-6 text-stone-600">{summary}</p>
     </article>
@@ -643,16 +644,16 @@ function ActionCard({
   onClick?: () => void;
 }) {
   const classes =
-    "rounded-[1.4rem] border border-stone-200 bg-sand-50 p-4 transition hover:bg-white";
+    "cf-card-muted p-4 transition hover:bg-white";
 
   const content = (
     <>
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-forest-800 shadow-sm">{icon}</span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-[1rem] bg-white text-forest-800 shadow-sm">{icon}</span>
         <h3 className="text-base font-semibold tracking-tight text-stone-950">{title}</h3>
       </div>
       <p className="mt-3 text-sm leading-6 text-stone-600">{description}</p>
-      <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-stone-950 px-4 py-2 text-sm font-medium text-white">
+      <span className="cf-button-pill mt-4 bg-stone-950 px-4 py-2 text-sm font-medium text-white">
         {actionLabel}
         <ExternalLink className="h-3.5 w-3.5" />
       </span>
@@ -684,10 +685,10 @@ function ActionCard({
 
 function SecurityBadge({ label, active }: { label: string; active: boolean }) {
   return (
-    <div className={["rounded-[1.35rem] border p-4", active ? "border-emerald-200 bg-emerald-50/80" : "border-stone-200 bg-sand-50"].join(" ")}>
+    <div className={["rounded-[1.25rem] border p-4", active ? "border-emerald-200 bg-emerald-50/80" : "border-stone-200 bg-sand-50"].join(" ")}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-stone-900">{label}</p>
-        <span className={["rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]", active ? "bg-emerald-900 text-white" : "bg-white text-stone-600"].join(" ")}>
+        <span className={["rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]", active ? "bg-emerald-900 text-white" : "bg-white text-stone-600"].join(" ")}>
           {active ? "Active" : "Inactive"}
         </span>
       </div>

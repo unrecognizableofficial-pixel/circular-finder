@@ -205,6 +205,25 @@ export function getRoleById(roleId: string | null | undefined) {
   return roles.find((role) => role.id === roleId) ?? null;
 }
 
+const accountRoleIds: Record<string, DemoRoleId> = {
+  DEMO_USER: "user",
+  MASTER_BRAND_ADMIN: "master-admin",
+  COMPLIANCE_ADMIN: "compliance-admin",
+  COMPLIANCE_ADMIN_MODERATOR: "compliance-admin",
+  SUB_BRAND_MANAGER: "sub-brand-manager",
+  CREATOR: "creator",
+  CREATOR_INFLUENCER: "creator",
+  VENDOR: "vendor",
+  MARKETPLACE_VENDOR: "vendor",
+  STANDARD_USER: "user"
+};
+
+export function getRoleForAccount(roleKey: string | null | undefined) {
+  if (!roleKey) return null;
+  const normalized = roleKey.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return getRoleById(accountRoleIds[normalized] ?? roleKey.toLowerCase().replaceAll("_", "-"));
+}
+
 export function roleHasCapability(role: DemoRole | null | undefined, capability: DemoCapability) {
   return role?.capabilities.includes(capability) ?? false;
 }

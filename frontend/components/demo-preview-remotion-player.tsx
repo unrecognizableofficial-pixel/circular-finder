@@ -41,6 +41,7 @@ import { formatCurrency } from "@/lib/format";
 
 type DemoPreviewRemotionPlayerProps = {
   onOpenRoles: () => void;
+  playRequest?: number;
 };
 
 type VideoSceneId = "dashboard" | "scan" | "passport" | "wardrobe" | "marketplace" | "rewards" | "roles";
@@ -319,7 +320,7 @@ const dockFeatureMeta: Record<
   settings: { icon: Settings2, label: "Settings", shortLabel: "Settings" }
 };
 
-export default function DemoPreviewRemotionPlayer({ onOpenRoles }: DemoPreviewRemotionPlayerProps) {
+export default function DemoPreviewRemotionPlayer({ onOpenRoles, playRequest = 0 }: DemoPreviewRemotionPlayerProps) {
   const { bootstrap, impactPoints, rewards, streak, themeMode, soundEnabled } = usePlatform();
   const playerRef = React.useRef<PlayerRef | null>(null);
   const clipEndFrameRef = React.useRef<number | null>(null);
@@ -333,6 +334,7 @@ export default function DemoPreviewRemotionPlayer({ onOpenRoles }: DemoPreviewRe
   const [activePlaybackLabel, setActivePlaybackLabel] = React.useState("Full platform tour");
   const [selectedChapterId, setSelectedChapterId] = React.useState<ChapterViewId>("overview");
   const [selectedRoleClipId, setSelectedRoleClipId] = React.useState<RoleClipId>("consumer");
+  const lastPlayRequestRef = React.useRef(0);
 
   const previewData = React.useMemo<PreviewData>(() => {
     const featuredListing = bootstrap?.marketplace?.[0] ?? null;
@@ -728,6 +730,15 @@ export default function DemoPreviewRemotionPlayer({ onOpenRoles }: DemoPreviewRe
     player.seekTo(0);
     player.play();
   }, []);
+
+  React.useEffect(() => {
+    if (!playRequest || playRequest <= lastPlayRequestRef.current || !playerMounted || !playerRef.current) {
+      return;
+    }
+
+    lastPlayRequestRef.current = playRequest;
+    handleReplay();
+  }, [handleReplay, playRequest, playerMounted]);
 
   const handleClosePreview = React.useCallback(() => {
     const player = playerRef.current;
@@ -1145,7 +1156,7 @@ export default function DemoPreviewRemotionPlayer({ onOpenRoles }: DemoPreviewRe
             })}
           </div>
 
-          <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
+          <div id="preview-overview" className="mt-5 scroll-mt-6 grid gap-4 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
             <div
               className={[
                 "rounded-[1.35rem] border px-4 py-4 shadow-soft",

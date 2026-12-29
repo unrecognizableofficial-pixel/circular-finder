@@ -516,6 +516,8 @@ const defaultProfile: UserProfile = {
   role: "demo-user"
 };
 
+const DEMO_PROFILE_STORAGE_KEY = "circular-finder-demo-profile";
+
 let demoState: {
   bootstrap: BootstrapPayload;
   user: {
@@ -530,7 +532,7 @@ let demoState: {
 
 function createInitialState() {
   const user = {
-    profile: { ...defaultProfile },
+    profile: { ...defaultProfile, ...readStoredDemoProfile() },
     wardrobe: wardrobeItems.map(clone),
     insights: buildInsights(wardrobeItems.map(clone)),
     outfits: buildOutfits(wardrobeItems.map(clone))
@@ -566,11 +568,47 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function readStoredDemoProfile(): Partial<UserProfile> {
+  try {
+    if (typeof window === "undefined") return {};
+    const stored = window.localStorage.getItem(DEMO_PROFILE_STORAGE_KEY);
+    if (!stored) return {};
+    const parsed = JSON.parse(stored) as Partial<UserProfile>;
+    return {
+      ...(typeof parsed.fullName === "string" ? { fullName: parsed.fullName } : {}),
+      ...(typeof parsed.email === "string" ? { email: parsed.email } : {}),
+      ...(typeof parsed.bio === "string" ? { bio: parsed.bio } : {}),
+      ...(typeof parsed.location === "string" ? { location: parsed.location } : {}),
+      ...(typeof parsed.nearbyEnabled === "boolean" ? { nearbyEnabled: parsed.nearbyEnabled } : {}),
+      ...(Array.isArray(parsed.stylePreferences) && parsed.stylePreferences.every((value) => typeof value === "string")
+        ? { stylePreferences: parsed.stylePreferences }
+        : {})
+    };
+  } catch {
+    return {};
+  }
+}
+
+function persistDemoProfile() {
+  try {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(DEMO_PROFILE_STORAGE_KEY, JSON.stringify(demoState.user.profile));
+    }
+  } catch {
+    // Keep the in-memory demo profile usable when browser storage is unavailable.
+  }
+}
+
 function syncUserIntoBootstrap(token?: string) {
   demoState.bootstrap.user = token ? clone(demoState.user) : null;
 }
 
 export function resetDemoState() {
+  try {
+    if (typeof window !== "undefined") window.localStorage.removeItem(DEMO_PROFILE_STORAGE_KEY);
+  } catch {
+    // Reset the in-memory demo profile even when browser storage is unavailable.
+  }
   demoState = createInitialState();
 }
 
@@ -579,8 +617,17 @@ export function getDemoBootstrap(token?: string): BootstrapPayload {
   return clone(demoState.bootstrap);
 }
 
+export function updateDemoProfile(
+  profile: Pick<UserProfile, "fullName" | "bio" | "location" | "nearbyEnabled" | "stylePreferences">
+) {
+  demoState.user.profile = { ...demoState.user.profile, ...profile };
+  persistDemoProfile();
+  return clone(demoState.user.profile);
+}
+
 export function demoLogin(email: string) {
   demoState.user.profile.email = email;
+  persistDemoProfile();
   return {
     token: "demo-token",
     user: clone(demoState.user.profile)
@@ -590,6 +637,7 @@ export function demoLogin(email: string) {
 export function demoRegister(fullName: string, email: string) {
   demoState.user.profile.fullName = fullName;
   demoState.user.profile.email = email;
+  persistDemoProfile();
   return {
     token: "demo-token",
     user: clone(demoState.user.profile)

@@ -5,10 +5,12 @@ import { PassportModule } from "@nestjs/passport";
 import { AuthController } from "@/modules/auth/auth.controller";
 import { AuthService } from "@/modules/auth/auth.service";
 import { JwtStrategy } from "@/modules/auth/strategies/jwt.strategy";
+import { PrismaModule } from "@/prisma/prisma.module";
 
 @Module({
   imports: [
     PassportModule,
+    PrismaModule,
     ConfigModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

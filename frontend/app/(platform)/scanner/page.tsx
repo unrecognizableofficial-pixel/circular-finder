@@ -335,12 +335,12 @@ export default function ScannerPage() {
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]">
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+          <div className="cf-card">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">{activeCard?.eyebrow ?? "Circular ID demo"}</p>
-                <h2 className="mt-2 text-xl font-semibold tracking-tight text-stone-900">{activeCard?.title ?? "Lookup code"}</h2>
-                <p className="mt-2 text-sm leading-6 text-stone-600">
+                <p className="cf-eyebrow">{activeCard?.eyebrow ?? "Circular ID demo"}</p>
+                <h2 className="cf-title-md mt-2">{activeCard?.title ?? "Lookup code"}</h2>
+                <p className="cf-body mt-2">
                   {showLookupFocusCard
                     ? "The loaded Circular ID stays pinned here so the scanner workspace and passport preview stay focused on that exact record."
                     : "Choose one demo path, then use the active Circular ID demo below to run the scan and open the passport."}
@@ -351,13 +351,13 @@ export default function ScannerPage() {
                   <button
                     type="button"
                     onClick={() => setShowLookupFocusCard(false)}
-                    className="rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700"
+                    className="cf-button-pill cf-button-secondary px-3 py-2 text-xs uppercase tracking-[0.16em]"
                   >
                     Show all demos
                   </button>
                 ) : null}
                 {activeCard ? (
-                  <span className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+                  <span className="cf-chip-accent py-2">
                     Active: {activeCard.title}
                   </span>
                 ) : null}
@@ -397,15 +397,15 @@ export default function ScannerPage() {
             <div ref={workspaceRef} className="mt-6 border-t border-stone-200 pt-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">{activeCard?.eyebrow ?? "Circular ID demo"}</p>
-                  <h2 className="mt-2 text-xl font-semibold tracking-tight text-stone-900">{activeCard?.title ?? "Lookup code"}</h2>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">{activeCard?.description ?? "Run a scanner path to see the full Digital Product Passport."}</p>
+                  <p className="cf-eyebrow">{activeCard?.eyebrow ?? "Circular ID demo"}</p>
+                  <h2 className="cf-title-md mt-2">{activeCard?.title ?? "Lookup code"}</h2>
+                  <p className="cf-body mt-2">{activeCard?.description ?? "Run a scanner path to see the full Digital Product Passport."}</p>
                 </div>
                 {canOpenPreviewModal ? (
                   <button
                     type="button"
                     onClick={() => openPassportPreview(activeFlow, activeCard?.title ?? "Scanner", activePassport)}
-                    className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                    className="cf-button cf-button-secondary"
                   >
                     Open DPP popup
                   </button>
@@ -419,10 +419,10 @@ export default function ScannerPage() {
                   products to a Digital Product Passport and may carry branded metadata in the demo flow.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href="/trust#privacy-center" className="rounded-full bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+                  <Link href="/trust#privacy-center" className="cf-button-pill bg-white px-3 py-2 text-xs uppercase tracking-[0.16em] text-emerald-900">
                     Privacy Center
                   </Link>
-                  <Link href="/trust#ai-transparency" className="rounded-full bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+                  <Link href="/trust#ai-transparency" className="cf-button-pill bg-white px-3 py-2 text-xs uppercase tracking-[0.16em] text-emerald-900">
                     AI Transparency
                   </Link>
                 </div>
@@ -432,12 +432,12 @@ export default function ScannerPage() {
               {activeFlow === "lookup" ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="grid gap-2 text-sm font-medium text-stone-700">
+                    <label className="cf-field">
                       Known brand hint
                       <select
                         value={brandHint}
                         onChange={(event) => setBrandHint(event.target.value)}
-                        className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                        className="cf-input"
                       >
                         <option value="">All verified brands</option>
                         {bootstrap?.knownBrandOptions.map((brand) => (
@@ -448,24 +448,24 @@ export default function ScannerPage() {
                       </select>
                     </label>
 
-                    <label className="grid gap-2 text-sm font-medium text-stone-700">
+                    <label className="cf-field">
                       Garment hints
                       <input
                         value={hints}
                         onChange={(event) => setHints(event.target.value)}
                         placeholder="sage trench, indigo denim, logo"
-                        className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                        className="cf-input"
                       />
                     </label>
                   </div>
 
-                  <label className="grid gap-2 text-sm font-medium text-stone-700">
+                  <label className="cf-field">
                     Circular ID
                     <input
                       value={scanValue}
                       onChange={(event) => setScanValue(event.target.value)}
                       placeholder="DPP-EL-TRN-001 or QR-EL-TRN-001"
-                      className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                      className="cf-input"
                     />
                   </label>
 
@@ -473,14 +473,14 @@ export default function ScannerPage() {
                     <button
                       type="button"
                       onClick={() => void handleLookup()}
-                      className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                      className="cf-button cf-button-primary"
                     >
                       {isBusy ? "Scanning..." : "Lookup code"}
                     </button>
                     <button
                       type="button"
                       onClick={() => primeLookupDemo(activeCard?.passport ?? null)}
-                      className="rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700"
+                      className="cf-button cf-button-muted"
                     >
                       Load suggested Circular ID
                     </button>
@@ -509,12 +509,12 @@ export default function ScannerPage() {
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="grid gap-2 text-sm font-medium text-stone-700">
+                    <label className="cf-field">
                       Known brand hint
                       <select
                         value={brandHint}
                         onChange={(event) => setBrandHint(event.target.value)}
-                        className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                        className="cf-input"
                       >
                         <option value="">All verified brands</option>
                         {bootstrap?.knownBrandOptions.map((brand) => (
@@ -525,13 +525,13 @@ export default function ScannerPage() {
                       </select>
                     </label>
 
-                    <label className="grid gap-2 text-sm font-medium text-stone-700">
+                    <label className="cf-field">
                       Capture hints
                       <input
                         value={hints}
                         onChange={(event) => setHints(event.target.value)}
                         placeholder="logo patch, woven label, trench coat"
-                        className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                        className="cf-input"
                       />
                     </label>
                   </div>
@@ -540,7 +540,7 @@ export default function ScannerPage() {
                     <button
                       type="button"
                       onClick={() => void startCamera()}
-                      className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                      className="cf-button cf-button-primary"
                     >
                       {stream ? "Restart camera" : "Open camera UI"}
                     </button>
@@ -548,14 +548,14 @@ export default function ScannerPage() {
                       type="button"
                       onClick={() => void captureFrame()}
                       disabled={!stream || isCameraScanning}
-                      className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="cf-button cf-button-secondary"
                     >
                       {isCameraScanning ? "Scanning..." : "Scan garment"}
                     </button>
                     <button
                       type="button"
                       onClick={() => openUploadPicker("camera")}
-                      className="rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700"
+                      className="cf-button cf-button-muted"
                     >
                       Upload image
                     </button>
@@ -563,7 +563,7 @@ export default function ScannerPage() {
                       <a
                         href={capturedPhoto.url}
                         download={capturedPhoto.fileName}
-                        className="rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700"
+                        className="cf-button cf-button-muted"
                       >
                         Save photo
                       </a>
@@ -572,7 +572,7 @@ export default function ScannerPage() {
                       <button
                         type="button"
                         onClick={stopCamera}
-                        className="rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700"
+                        className="cf-button cf-button-muted"
                       >
                         Close camera
                       </button>
@@ -594,14 +594,14 @@ export default function ScannerPage() {
                           <a
                             href={capturedPhoto.url}
                             download={capturedPhoto.fileName}
-                            className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                            className="cf-button cf-button-secondary"
                           >
                             Save photo
                           </a>
                           <button
                             type="button"
                             onClick={() => openUploadPicker("camera")}
-                            className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                            className="cf-button cf-button-secondary"
                           >
                             Upload image
                           </button>
@@ -614,12 +614,12 @@ export default function ScannerPage() {
 
               {activeFlow === "upload" ? (
                 <>
-                  <label className="grid gap-2 text-sm font-medium text-stone-700">
+                  <label className="cf-field">
                     Known brand hint
                     <select
                       value={brandHint}
                       onChange={(event) => setBrandHint(event.target.value)}
-                      className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                      className="cf-input"
                     >
                       <option value="">All verified brands</option>
                       {bootstrap?.knownBrandOptions.map((brand) => (
@@ -630,20 +630,20 @@ export default function ScannerPage() {
                     </select>
                   </label>
 
-                  <label className="grid gap-2 text-sm font-medium text-stone-700">
+                  <label className="cf-field">
                     Image hints
                     <input
                       value={hints}
                       onChange={(event) => setHints(event.target.value)}
                       placeholder="studio photo, tote bag, heritage denim"
-                      className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                      className="cf-input"
                     />
                   </label>
 
                   <button
                     type="button"
                     onClick={() => openUploadPicker()}
-                    className="flex min-h-[10rem] items-center justify-center rounded-[1.75rem] border border-dashed border-stone-300 bg-sand-50 px-6 text-center text-sm font-medium leading-6 text-stone-600 transition hover:border-forest-300 hover:bg-white"
+                    className="flex min-h-[10rem] items-center justify-center rounded-[1.25rem] border border-dashed border-stone-300 bg-sand-50 px-6 text-center text-sm font-medium leading-6 text-stone-600 transition hover:border-forest-300 hover:bg-white"
                   >
                     Choose a product image to run the upload demo
                   </button>
@@ -674,13 +674,13 @@ export default function ScannerPage() {
       </div>
 
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+          <div className="cf-card">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">Scanner activity</p>
-                <h2 className="mt-2 text-xl font-semibold tracking-tight text-stone-900">Live preview and system signals</h2>
+                <p className="cf-eyebrow">Scanner activity</p>
+                <h2 className="cf-title-md mt-2">Live preview and system signals</h2>
               </div>
-              <span className="rounded-full bg-sand-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">Demo ready</span>
+              <span className="cf-chip py-2">Demo ready</span>
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -702,7 +702,7 @@ export default function ScannerPage() {
               <div className="rounded-[1.5rem] bg-sand-50 p-4">
                 <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Watermark</p>
                 <p className="mt-2 text-sm leading-6 text-stone-600">Adjust the branded image protection overlay used in the demo passport flow.</p>
-                <label className="mt-4 grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field mt-4">
                   Opacity {watermarkOpacity}%
                   <input
                     type="range"
@@ -736,34 +736,36 @@ export default function ScannerPage() {
             </div>
           </div>
 
-          <LivePassportReport
-            passport={activePassport}
-            actions={
-              activePassport?.passportId ? (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleAddToWardrobe()}
-                    className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
-                  >
-                    Add to wardrobe
-                  </button>
-                  {canOpenPreviewModal ? (
+          <div id="passport-guidance" className="scroll-mt-6">
+            <LivePassportReport
+              passport={activePassport}
+              actions={
+                activePassport?.passportId ? (
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => openPassportPreview(activeFlow, activeCard?.title ?? "Scanner", activePassport)}
-                      className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                      onClick={() => void handleAddToWardrobe()}
+                      className="cf-button cf-button-primary"
                     >
-                      Open DPP popup
+                      Add to wardrobe
                     </button>
-                  ) : null}
-                  <span className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-600">
-                    Passport id: {activePassport.passportId}
-                  </span>
-                </div>
-              ) : null
-            }
-          />
+                    {canOpenPreviewModal ? (
+                      <button
+                        type="button"
+                        onClick={() => openPassportPreview(activeFlow, activeCard?.title ?? "Scanner", activePassport)}
+                        className="cf-button cf-button-secondary"
+                      >
+                        Open DPP popup
+                      </button>
+                    ) : null}
+                    <span className="cf-button cf-button-secondary cursor-default text-stone-600">
+                      Passport id: {activePassport.passportId}
+                    </span>
+                  </div>
+                ) : null
+              }
+            />
+          </div>
         </div>
       </div>
 
@@ -781,7 +783,7 @@ export default function ScannerPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.25rem] bg-sand-50 p-4">
+    <div className="cf-card-stat">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-2 text-xl font-semibold tracking-tight text-stone-900">{value}</p>
     </div>
@@ -814,26 +816,26 @@ function ScannerDemoCard({
   return (
     <article
       className={[
-        "grid gap-3 rounded-[1.35rem] border p-3.5 transition",
+        "grid gap-3 rounded-[1.25rem] border p-4 transition",
         active ? "border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-sand-50 shadow-soft" : "border-stone-200 bg-sand-50"
       ].join(" ")}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">{eyebrow}</p>
+          <p className="cf-eyebrow">{eyebrow}</p>
           <h3 className="mt-1.5 text-base font-semibold tracking-tight text-stone-900">{title}</h3>
         </div>
         <span className="rounded-full bg-white p-2 text-forest-800 shadow-sm">{icon}</span>
       </div>
 
-      <p className="text-sm leading-6 text-stone-600">{description}</p>
+      <p className="cf-body">{description}</p>
 
       <div className="grid gap-2">
-        <button type="button" onClick={onClick} className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm">
+        <button type="button" onClick={onClick} className="cf-button cf-button-primary">
           {actionLabel}
         </button>
         {showPreviewButton ? (
-          <button type="button" onClick={onPreview} className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700">
+          <button type="button" onClick={onPreview} className="cf-button cf-button-secondary">
             Open DPP popup
           </button>
         ) : null}
@@ -856,12 +858,12 @@ function ScannerPassportModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/55 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-[2rem] border border-white/70 bg-white/95 p-6 shadow-[0_50px_150px_rgba(17,24,39,0.22)] backdrop-blur-xl">
+      <div className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-[1.5rem] border border-white/70 bg-white/95 p-6 shadow-[0_50px_150px_rgba(17,24,39,0.22)] backdrop-blur-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Demo Digital Product Passport</p>
+            <p className="cf-eyebrow">Demo Digital Product Passport</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-950">{title}</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">
+            <p className="cf-body mt-2">
               {flow === "lookup"
                 ? "Preview the passport experience connected to a direct Circular ID query."
                 : flow === "camera"

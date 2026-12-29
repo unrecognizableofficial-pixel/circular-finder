@@ -16,13 +16,11 @@ export class ProfilesController {
   constructor(private readonly profilesService: ProfilesService) {}
 
   @Get("me")
-  @Permissions("profiles:manage")
   getCurrent(@CurrentUser() user: RequestUser) {
     return this.profilesService.getCurrent(user.sub);
   }
 
   @Patch("me")
-  @Permissions("profiles:manage")
   updateCurrent(@CurrentUser() user: RequestUser, @Body() dto: UpdateProfileDto) {
     return this.profilesService.updateCurrent(user.sub, dto);
   }

@@ -6,6 +6,11 @@ import { ConfigService } from "@nestjs/config";
 export class EncryptionLayerService {
   constructor(private readonly configService: ConfigService) {}
 
+  isConfigured() {
+    const seed = this.configService.get<string>("security.encryptionKey") ?? "";
+    return seed.length >= 32 && seed !== "circular-finder-encryption-fallback";
+  }
+
   encrypt(value: string) {
     const key = this.resolveKey();
     const iv = randomBytes(12);

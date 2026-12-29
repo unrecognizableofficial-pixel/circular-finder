@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MapPinned, ScanLine, Settings2, Shirt, ShoppingBag } from "lucide-react";
+import { BarChart3, LockKeyhole, MapPinned, ScanLine, Settings2, Shirt, ShoppingBag } from "lucide-react";
 import { usePlatform } from "@/components/platform-state";
 import type { DemoCapability } from "@/lib/roles";
 
@@ -27,16 +27,16 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function PlatformNavigation() {
+export function PlatformNavigation({ hideDesktop = false }: { hideDesktop?: boolean }) {
   const pathname = usePathname();
   const { canAccess } = usePlatform();
 
   return (
     <>
-      <aside className="hidden lg:block lg:px-6 lg:py-6 xl:px-7">
+      <aside className={hideDesktop ? "hidden" : "hidden lg:block lg:px-6 lg:py-6 xl:px-7"}>
         <div className="lg:sticky lg:top-6 lg:h-fit">
           <div className="flex flex-col gap-6">
-            <div className="theme-shell rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-stone-950 via-forest-900 to-sage-700 px-5 py-6 text-white shadow-[0_24px_60px_-36px_rgba(10,30,18,0.72)]">
+            <div className="theme-shell rounded-[1.5rem] border border-white/70 bg-gradient-to-br from-stone-950 via-forest-900 to-sage-700 px-5 py-6 text-white shadow-[0_24px_60px_-36px_rgba(10,30,18,0.72)]">
               <p className="text-[11px] uppercase tracking-[0.24em] text-white/68">Circular Finder</p>
               <h1 className="mt-4 text-[2rem] font-semibold tracking-tight">Scan. Fit. Impact.</h1>
             </div>
@@ -47,11 +47,12 @@ export function PlatformNavigation() {
                 const allowed = canAccess(item.capability);
                 const Icon = item.icon;
                 const className = [
-                  "theme-shell group flex h-[4.5rem] items-center justify-between gap-4 rounded-[1.45rem] border px-4 transition",
-                  active
+                  "theme-shell group flex h-[4.5rem] items-center justify-between gap-4 rounded-[1.25rem] border px-4 transition",
+                  !allowed
+                    ? "cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400 opacity-60"
+                    : active
                     ? "border-forest-900/15 bg-forest-900 text-white shadow-[0_18px_36px_-24px_rgba(15,62,39,0.78)] ring-1 ring-emerald-300/18"
-                    : "border-stone-200/80 bg-white/78 text-stone-700 shadow-[0_12px_30px_-28px_rgba(24,24,24,0.18)]",
-                  !allowed ? "opacity-40" : "hover:border-forest-900/8 hover:bg-white hover:shadow-[0_14px_32px_-28px_rgba(24,24,24,0.2)]"
+                    : "border-stone-200/80 bg-white/78 text-stone-700 shadow-[0_12px_30px_-28px_rgba(24,24,24,0.18)] hover:border-forest-900/8 hover:bg-white hover:shadow-[0_14px_32px_-28px_rgba(24,24,24,0.2)]"
                 ].join(" ");
 
                 const content = (
@@ -67,12 +68,14 @@ export function PlatformNavigation() {
                       </span>
                       <span className="truncate text-[13px] font-medium tracking-tight">{item.label}</span>
                     </div>
-                    <span
-                      className={[
-                        "h-2.5 w-2.5 shrink-0 rounded-full transition",
-                        active ? "bg-white shadow-[0_0_0_4px_rgba(255,255,255,0.12)]" : "bg-stone-300/70 group-hover:bg-emerald-400/70"
-                      ].join(" ")}
-                    />
+                    {allowed ? (
+                      <span
+                        className={[
+                          "h-2.5 w-2.5 shrink-0 rounded-full transition",
+                          active ? "bg-white shadow-[0_0_0_4px_rgba(255,255,255,0.12)]" : "bg-stone-300/70 group-hover:bg-emerald-400/70"
+                        ].join(" ")}
+                      />
+                    ) : <LockKeyhole aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-400" />}
                   </>
                 );
 
@@ -120,9 +123,10 @@ export function PlatformNavigation() {
                     <span className="text-[11px] font-medium leading-tight">{item.label}</span>
                   </Link>
                 ) : (
-                  <div className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center text-stone-300">
+                  <div className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center text-stone-300" aria-disabled="true">
                     <Icon className="h-5 w-5" />
                     <span className="text-[11px] font-medium leading-tight">{item.label}</span>
+                    <LockKeyhole aria-hidden="true" className="h-3 w-3" />
                   </div>
                 )}
               </li>

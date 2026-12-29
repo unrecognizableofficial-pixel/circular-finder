@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { fetchBootstrap, fetchOutfits, fetchWardrobe, login as loginRequest, register as registerRequest } from "@/lib/api";
+import { fetchBootstrap, fetchMyProfile, fetchOutfits, fetchWardrobe, login as loginRequest, register as registerRequest, updateMyProfile } from "@/lib/api";
 import {
   batchFoldersSeed,
   discoveryProfiles,
@@ -29,7 +29,7 @@ import {
   type TrainingModule
 } from "@/lib/mock-data";
 import { buildAuditEntry, evaluatePolicies, type EnforcementAction, type PolicyAuditEntry } from "@/lib/policy-engine";
-import { getRoleById, roleHasCapability, roles, type DemoRole, type DemoRoleId } from "@/lib/roles";
+import { getRoleById, getRoleForAccount, roleHasCapability, roles, type DemoRole, type DemoRoleId } from "@/lib/roles";
 import { getNextStreakTier, getStreakLevel, getStreakRank, getStreakTier, streakMilestones, type StreakVisualState } from "@/lib/streak";
 import type { BodyProfile, BootstrapPayload, Passport } from "@/types/platform";
 
@@ -86,14 +86,24 @@ export type PlatformExperienceValue = {
   removeBodyProfile: (id: string) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (fullName: string, email: string, password: string) => Promise<void>;
+  acceptAuthToken: (token: string) => void;
   logout: () => void;
   refreshBootstrap: () => Promise<void>;
+  refreshAccountProfile: () => Promise<void>;
+  updateAccountProfile: (profile: {
+    fullName: string;
+    bio: string;
+    location: string;
+    nearbyEnabled: boolean;
+    stylePreferences: string[];
+  }) => Promise<void>;
   refreshWardrobe: () => Promise<void>;
   refreshOutfits: () => Promise<void>;
   setBootstrap: React.Dispatch<React.SetStateAction<BootstrapPayload | null>>;
   roles: DemoRole[];
   selectedRoleId: DemoRoleId | "";
   selectedRole: DemoRole | null;
+  accountRole: DemoRole | null;
   selectRole: (roleId: DemoRoleId) => void;
   onboardingStepIds: string[];
   completeOnboardingStep: (stepId: string) => void;
@@ -110,10 +120,13 @@ export type PlatformExperienceValue = {
   setActiveFeedSection: (section: FeedSection) => void;
   feedSections: FeedSection[];
   feedPosts: FeedPost[];
+  allFeedPosts: FeedPost[];
   likedPosts: string[];
   savedPosts: string[];
+  favoritedPosts: string[];
   toggleLikePost: (postId: string) => void;
   toggleSavePost: (postId: string) => void;
+  toggleFavoritePost: (postId: string) => void;
   followedProfileIds: string[];
   toggleFollowProfile: (profileId: string) => void;
   discoveryProfiles: DiscoveryProfile[];
@@ -267,10 +280,18 @@ export function usePlatformExperience(): PlatformExperienceValue {
   const [selectedRoleId, setSelectedRoleId] = React.useState<DemoRoleId | "">("");
   const [completedOnboarding, setCompletedOnboarding] = React.useState<string[]>([]);
   const [challenges, setChallenges] = React.useState<ImpactChallenge[]>(impactChallengesSeed);
-  const [rewards, setRewards] = React.useState<RewardBadge[]>(rewardBadgesSeed);
+  const [rewards, setRewards] = React.useState<RewardBadge[]>(() => {
+    const completedChallengeRewards = new Set(
+      impactChallengesSeed.filter((challenge) => challenge.progress >= challenge.target).map((challenge) => challenge.rewardBadge)
+    );
+    return rewardBadgesSeed.map((reward) =>
+      completedChallengeRewards.has(reward.title) ? { ...reward, unlocked: true } : reward
+    );
+  });
   const [activeFeedSection, setActiveFeedSection] = React.useState<FeedSection>("Following");
   const [likedPosts, setLikedPosts] = React.useState<string[]>([]);
   const [savedPosts, setSavedPosts] = React.useState<string[]>([]);
+  const [favoritedPosts, setFavoritedPosts] = React.useState<string[]>([]);
   const [followedProfileIds, setFollowedProfileIds] = React.useState<string[]>(["profile-hinterland"]);
   const [presets, setPresets] = React.useState<GovernancePreset[]>(governancePresetsSeed);
   const [styleCardApproved, setStyleCardApproved] = React.useState(false);
@@ -373,6 +394,52 @@ export function usePlatformExperience(): PlatformExperienceValue {
     void refreshBootstrap();
   }, [refreshBootstrap]);
 
+  const refreshAccountProfile = React.useCallback(async () => {
+    if (!token) return;
+    try {
+      const profile = await fetchMyProfile(token);
+      setBootstrap((current) => {
+        if (!current?.user) return current;
+        return { ...current, user: { ...current.user, profile } };
+      });
+    } catch {
+      // Keep the last verified account role available if a background refresh is temporarily unavailable.
+    }
+  }, [token]);
+
+  const updateAccountProfile = React.useCallback(async (profile: {
+    fullName: string;
+    bio: string;
+    location: string;
+    nearbyEnabled: boolean;
+    stylePreferences: string[];
+  }) => {
+    if (!token) throw new Error("Sign in to save your personal profile.");
+    const updatedProfile = await updateMyProfile(token, profile);
+    setBootstrap((current) => {
+      if (!current?.user) return current;
+      return { ...current, user: { ...current.user, profile: updatedProfile } };
+    });
+  }, [token]);
+
+  React.useEffect(() => {
+    if (!hydrated || !token || typeof window === "undefined") return;
+    let refreshPending = false;
+    const refreshRole = () => {
+      if (refreshPending) return;
+      refreshPending = true;
+      void refreshAccountProfile().finally(() => {
+        refreshPending = false;
+      });
+    };
+    const intervalId = window.setInterval(refreshRole, 60_000);
+    window.addEventListener("focus", refreshRole);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshRole);
+    };
+  }, [hydrated, refreshAccountProfile, token]);
+
   const persistProfiles = React.useCallback((nextProfiles: BodyProfile[], nextSelectedId?: string) => {
     setBodyProfiles(nextProfiles);
     if (typeof window !== "undefined") {
@@ -450,6 +517,13 @@ export function usePlatformExperience(): PlatformExperienceValue {
     setToken(payload.token);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(TOKEN_STORAGE_KEY, payload.token);
+    }
+  }, []);
+
+  const acceptAuthToken = React.useCallback((nextToken: string) => {
+    setToken(nextToken);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
     }
   }, []);
 
@@ -540,23 +614,21 @@ export function usePlatformExperience(): PlatformExperienceValue {
   }, [token]);
 
   const selectedProfile = bodyProfiles.find((item) => item.id === selectedProfileId) ?? bodyProfiles[0] ?? null;
-  const selectedRole = getRoleById(selectedRoleId);
+  const accountRole = getRoleForAccount(bootstrap?.user?.profile?.role);
+  const activeRoleId = token ? accountRole?.id ?? "user" : selectedRoleId;
+  const selectedRole = token ? accountRole : getRoleById(selectedRoleId);
   const userLabel = bootstrap?.user?.profile?.email ?? "Demo session";
 
   const selectRole = React.useCallback((roleId: DemoRoleId) => {
+    if (token) {
+      return;
+    }
     setSelectedRoleId(roleId);
-    setIncidentTriggered(false);
-    setAccountFrozen(false);
-    setAccessRestored(false);
-    setPolicyActions([]);
-    setAuditTrail([]);
     setTrainingModalOpen(false);
-    setTrainingModules(trainingModulesSeed);
-    setComplianceScore(92);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(SELECTED_ROLE_STORAGE_KEY, roleId);
     }
-  }, []);
+  }, [token]);
 
   const updateChallengeProgress = React.useCallback((challengeId: string, nextProgress: number) => {
     setChallenges((current) =>
@@ -570,6 +642,17 @@ export function usePlatformExperience(): PlatformExperienceValue {
     setRewards((current) => current.map((badge) => (badge.title === title ? { ...badge, unlocked: true } : badge)));
   }, []);
 
+  const completeChallenge = React.useCallback(
+    (challengeId: string) => {
+      const challenge = challenges.find((item) => item.id === challengeId);
+      if (!challenge) return;
+
+      updateChallengeProgress(challengeId, challenge.target);
+      unlockReward(challenge.rewardBadge);
+    },
+    [challenges, unlockReward, updateChallengeProgress]
+  );
+
   const completeOnboardingStep = React.useCallback(
     (stepId: string) => {
       if (completedOnboarding.includes(stepId)) {
@@ -579,9 +662,9 @@ export function usePlatformExperience(): PlatformExperienceValue {
       const next = [...completedOnboarding, stepId];
       setCompletedOnboarding(next);
 
-      if (stepId === "scan") updateChallengeProgress("challenge-scan", 1);
-      if (stepId === "post-feed") updateChallengeProgress("challenge-post", 1);
-      if (stepId === "batch-upload") updateChallengeProgress("challenge-product", 1);
+      if (stepId === "scan") completeChallenge("challenge-scan");
+      if (stepId === "post-feed") completeChallenge("challenge-post");
+      if (stepId === "batch-upload") completeChallenge("challenge-product");
 
       if (next.length === onboardingSteps.length) {
         unlockReward("Getting Started");
@@ -600,36 +683,45 @@ export function usePlatformExperience(): PlatformExperienceValue {
         ]);
       }
     },
-    [completedOnboarding, soundEnabled, unlockReward, updateChallengeProgress]
-  );
-
-  const completeChallenge = React.useCallback(
-    (challengeId: string) => {
-      const target = challenges.find((challenge) => challenge.id === challengeId)?.target ?? 1;
-      updateChallengeProgress(challengeId, target);
-      const rewardTitle = challenges.find((challenge) => challenge.id === challengeId)?.rewardBadge;
-      if (rewardTitle) {
-        unlockReward(rewardTitle);
-      }
-    },
-    [challenges, unlockReward, updateChallengeProgress]
+    [completedOnboarding, completeChallenge, soundEnabled, unlockReward]
   );
 
   const toggleLikePost = React.useCallback((postId: string) => {
+    if (!roleHasCapability(selectedRole, "social.grow")) return;
     setLikedPosts((current) => (current.includes(postId) ? current.filter((item) => item !== postId) : [...current, postId]));
-  }, []);
+  }, [selectedRole]);
 
   const toggleSavePost = React.useCallback((postId: string) => {
+    if (!roleHasCapability(selectedRole, "social.grow")) return;
     setSavedPosts((current) => (current.includes(postId) ? current.filter((item) => item !== postId) : [...current, postId]));
-  }, []);
+  }, [selectedRole]);
+
+  const toggleFavoritePost = React.useCallback((postId: string) => {
+    if (!roleHasCapability(selectedRole, "social.grow")) return;
+    setFavoritedPosts((current) => (current.includes(postId) ? current.filter((item) => item !== postId) : [...current, postId]));
+  }, [selectedRole]);
 
   const toggleFollowProfile = React.useCallback((profileId: string) => {
+    if (!roleHasCapability(selectedRole, "social.grow")) return;
+    const isFollowing = followedProfileIds.includes(profileId);
     setFollowedProfileIds((current) =>
-      current.includes(profileId) ? current.filter((item) => item !== profileId) : [...current, profileId]
+      isFollowing ? current.filter((item) => item !== profileId) : [...current, profileId]
     );
-  }, []);
+    if (isFollowing) return;
+
+    const challenge = challenges.find((item) => item.id === "challenge-followers");
+    if (!challenge) return;
+
+    const nextProgress = Math.min(challenge.target, challenge.progress + 1);
+    if (nextProgress >= challenge.target) {
+      completeChallenge(challenge.id);
+    } else {
+      updateChallengeProgress(challenge.id, nextProgress);
+    }
+  }, [challenges, completeChallenge, followedProfileIds, selectedRole, updateChallengeProgress]);
 
   const duplicatePreset = React.useCallback((presetId: string) => {
+    if (!roleHasCapability(selectedRole, "presets.manage")) return;
     setPresets((current) => {
       const preset = current.find((item) => item.id === presetId);
       if (!preset) {
@@ -643,9 +735,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       };
       return [duplicate, ...current];
     });
-  }, []);
+  }, [selectedRole]);
 
   const approveStyleCard = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "presets.manage")) return;
     setStyleCardApproved(true);
     setNotifications((current) => [
       {
@@ -657,9 +750,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       },
       ...current
     ]);
-  }, []);
+  }, [selectedRole]);
 
   const revertSubBrandTheme = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "presets.manage")) return;
     setPresets((current) =>
       current.map((preset) => (preset.subBrand === "Studio House 01" ? { ...preset, approved: false, updatedAt: "Now" } : preset))
     );
@@ -673,9 +767,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       },
       ...current
     ]);
-  }, []);
+  }, [selectedRole]);
 
   const masterResetTheme = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "governance.reset")) return;
     setPresets(governancePresetsSeed);
     setStyleCardApproved(false);
     setNotifications((current) => [
@@ -688,25 +783,31 @@ export function usePlatformExperience(): PlatformExperienceValue {
       },
       ...current
     ]);
-  }, []);
+  }, [selectedRole]);
 
   const toggleFieldLock = React.useCallback((fieldId: string) => {
+    if (!roleHasCapability(selectedRole, "governance.manage")) return;
     setFieldLocks((current) =>
       current.map((field) => (field.id === fieldId ? { ...field, locked: !field.locked } : field))
     );
-  }, []);
+  }, [selectedRole]);
 
-  const openTrainingModal = React.useCallback(() => setTrainingModalOpen(true), []);
+  const openTrainingModal = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "training.assign")) return;
+    setTrainingModalOpen(true);
+  }, [selectedRole]);
   const closeTrainingModal = React.useCallback(() => setTrainingModalOpen(false), []);
   const updateTrainingModuleProgress = React.useCallback((moduleId: string, progress: number) => {
+    if (!roleHasCapability(selectedRole, "training.assign")) return;
     const safeProgress = Math.max(0, Math.min(100, Math.round(progress)));
 
     setTrainingModules((current) =>
       current.map((module) => (module.id === moduleId ? { ...module, progress: safeProgress } : module))
     );
-  }, []);
+  }, [selectedRole]);
 
   const completeTrainingModule = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "training.assign")) return;
     const trainingReady = trainingModules.every((module) => module.progress === 100);
 
     if (!trainingReady) {
@@ -727,8 +828,7 @@ export function usePlatformExperience(): PlatformExperienceValue {
     setTrainingModules((current) => current.map((module) => ({ ...module, progress: 100 })));
     setTrainingModalOpen(false);
     setComplianceScore((score) => Math.max(score, 76));
-    unlockReward("Compliance Restored");
-    updateChallengeProgress("challenge-training", 1);
+    completeChallenge("challenge-training");
     setNotifications((current) => [
       {
         id: `notice-training-${Date.now()}`,
@@ -739,9 +839,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       },
         ...current
       ]);
-  }, [trainingModules, unlockReward, updateChallengeProgress]);
+  }, [selectedRole, trainingModules, completeChallenge]);
 
   const triggerOffBrandIncident = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "compliance.review")) return;
     const actions = evaluatePolicies({
       actorRoleId: "sub-brand-manager",
       content: "off-brand campaign with unauthorized color system",
@@ -776,9 +877,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       }),
       ...current
     ]);
-  }, []);
+  }, [selectedRole]);
 
   const freezeAccount = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "compliance.freeze")) return;
     setAccountFrozen(true);
     setComplianceScore(48);
     setPolicyActions((current) => [
@@ -813,9 +915,10 @@ export function usePlatformExperience(): PlatformExperienceValue {
       ...current
     ]);
     setTrainingModalOpen(true);
-  }, []);
+  }, [selectedRole]);
 
   const restoreAccess = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "governance.manage")) return;
     const trainingReady = trainingModules.every((module) => module.progress === 100);
 
     if (!trainingReady) {
@@ -856,11 +959,12 @@ export function usePlatformExperience(): PlatformExperienceValue {
       },
         ...current
       ]);
-  }, [trainingModules]);
+  }, [selectedRole, trainingModules]);
 
   const continueRecovery = React.useCallback(() => {
+    if (!roleHasCapability(selectedRole, "compliance.review")) return;
     setComplianceScore((current) => Math.min(current + 4, 92));
-  }, []);
+  }, [selectedRole]);
 
   const updateScannerActivity = React.useCallback((kind: "lookups" | "uploads" | "scans", passport?: Passport | null) => {
     setScannerActivity((current) => ({
@@ -874,8 +978,9 @@ export function usePlatformExperience(): PlatformExperienceValue {
 
   const recordScannerLookup = React.useCallback((passport?: Passport | null) => {
     updateScannerActivity("lookups", passport);
-    updateChallengeProgress("challenge-scan", 1);
-  }, [updateChallengeProgress, updateScannerActivity]);
+    completeChallenge("challenge-scan");
+    if (passport) completeChallenge("challenge-repair");
+  }, [completeChallenge, updateScannerActivity]);
 
   const recordScannerUpload = React.useCallback((passport?: Passport | null) => {
     updateScannerActivity("uploads", passport);
@@ -1001,7 +1106,7 @@ export function usePlatformExperience(): PlatformExperienceValue {
   }, [hydrated, soundEnabled, streak.days]);
 
   const impactMetrics = React.useMemo<ImpactMetrics>(() => {
-    const baseline = roleMetricBaseline[selectedRoleId || "user"];
+    const baseline = roleMetricBaseline[activeRoleId || "user"];
     const onboardingBonus = completedOnboarding.length * 18;
 
     return {
@@ -1011,7 +1116,7 @@ export function usePlatformExperience(): PlatformExperienceValue {
       sustainability: Math.min(100, baseline.sustainability + completedChallengeCount * 2 + (scannerActivity.lookups > 0 ? 2 : 0)),
       reach: Math.min(100, baseline.reach + completedOnboarding.length * 2 + likedPosts.length)
     };
-  }, [selectedRoleId, completedChallengeCount, completedOnboarding, likedPosts.length, followedProfileIds.length, savedPosts.length, scannerActivity.lookups]);
+  }, [activeRoleId, completedChallengeCount, completedOnboarding, likedPosts.length, followedProfileIds.length, savedPosts.length, scannerActivity.lookups]);
 
   const impactPoints = React.useMemo(
     () => Math.round(impactMetrics.views / 10 + impactMetrics.conversions * 14 + impactMetrics.sustainability * 9),
@@ -1049,16 +1154,20 @@ export function usePlatformExperience(): PlatformExperienceValue {
     return [...leaderboardSeed, currentEntry].sort((left, right) => right.impactPoints - left.impactPoints);
   }, [complianceScore, impactMetrics, selectedRole, streak.days]);
 
-  const feedPosts = React.useMemo(
+  const allFeedPosts = React.useMemo(
     () =>
       feedPostsSeed
-        .filter((post) => post.section === activeFeedSection)
         .map((post) => ({
           ...post,
           likes: post.likes + (likedPosts.includes(post.id) ? 1 : 0),
+          favorites: post.favorites + (favoritedPosts.includes(post.id) ? 1 : 0),
           shares: post.shares + (savedPosts.includes(post.id) ? 1 : 0)
         })),
-    [activeFeedSection, likedPosts, savedPosts]
+    [likedPosts, savedPosts, favoritedPosts]
+  );
+  const feedPosts = React.useMemo(
+    () => allFeedPosts.filter((post) => post.section === activeFeedSection),
+    [activeFeedSection, allFeedPosts]
   );
 
   return React.useMemo(
@@ -1077,14 +1186,18 @@ export function usePlatformExperience(): PlatformExperienceValue {
       removeBodyProfile,
       login,
       register,
+      acceptAuthToken,
       logout,
       refreshBootstrap,
+      refreshAccountProfile,
+      updateAccountProfile,
       refreshWardrobe,
       refreshOutfits,
       setBootstrap,
       roles,
-      selectedRoleId,
+      selectedRoleId: activeRoleId,
       selectedRole,
+      accountRole,
       selectRole,
       onboardingStepIds: completedOnboarding,
       completeOnboardingStep,
@@ -1101,10 +1214,13 @@ export function usePlatformExperience(): PlatformExperienceValue {
       setActiveFeedSection,
       feedSections,
       feedPosts,
+      allFeedPosts,
       likedPosts,
       savedPosts,
+      favoritedPosts,
       toggleLikePost,
       toggleSavePost,
+      toggleFavoritePost,
       followedProfileIds,
       toggleFollowProfile,
       discoveryProfiles,
@@ -1166,12 +1282,16 @@ export function usePlatformExperience(): PlatformExperienceValue {
       removeBodyProfile,
       login,
       register,
+      acceptAuthToken,
       logout,
       refreshBootstrap,
+      refreshAccountProfile,
+      updateAccountProfile,
       refreshWardrobe,
       refreshOutfits,
-      selectedRoleId,
+      activeRoleId,
       selectedRole,
+      accountRole,
       selectRole,
       completedOnboarding,
       completeOnboardingStep,
@@ -1185,10 +1305,13 @@ export function usePlatformExperience(): PlatformExperienceValue {
       rewards,
       activeFeedSection,
       feedPosts,
+      allFeedPosts,
       likedPosts,
       savedPosts,
+      favoritedPosts,
       toggleLikePost,
       toggleSavePost,
+      toggleFavoritePost,
       followedProfileIds,
       toggleFollowProfile,
       presets,

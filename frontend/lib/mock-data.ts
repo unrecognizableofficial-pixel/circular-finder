@@ -75,6 +75,7 @@ export type FeedPost = {
   qrCode: string;
   likes: number;
   comments: number;
+  favorites: number;
   shares: number;
   engagementRate: number;
   visualTitle: string;
@@ -402,11 +403,14 @@ export const impactChallengesSeed: ImpactChallenge[] = [
 
 export const rewardBadgesSeed: RewardBadge[] = [
   { id: "badge-started", title: "Getting Started", description: "Complete the guided walkthrough.", rarity: "Core", unlocked: false },
+  { id: "badge-profile", title: "Profile Polished", description: "Complete your profile and publish your tailored presence.", rarity: "Core", unlocked: false },
   { id: "badge-recovery", title: "Compliance Restored", description: "Finish the policy recovery loop.", rarity: "Rare", unlocked: false },
   { id: "badge-story", title: "Story Spark", description: "Publish your first social story.", rarity: "Core", unlocked: false },
+  { id: "badge-momentum", title: "Momentum", description: "Grow your network and reach five followers.", rarity: "Core", unlocked: false },
   { id: "badge-marketplace", title: "Catalog Builder", description: "Upload your first governed product.", rarity: "Pro", unlocked: false },
   { id: "badge-reuse", title: "Reuse Hero", description: "Keep a product in circulation through resale or reuse.", rarity: "Rare", unlocked: false },
-  { id: "badge-repair", title: "Repair Ready", description: "Use passport guidance to extend a product life cycle.", rarity: "Rare", unlocked: false }
+  { id: "badge-repair", title: "Repair Ready", description: "Use passport guidance to extend a product life cycle.", rarity: "Rare", unlocked: false },
+  { id: "badge-digital-twin", title: "Digital Twin Finder", description: "Scan a Circular ID and open its product passport.", rarity: "Core", unlocked: false }
 ];
 
 export const feedSections: FeedSection[] = ["Following", "Trending", "Suggested", "Marketplace Creators", "Verified Brands"];
@@ -426,7 +430,8 @@ export const feedPostsSeed: FeedPost[] = [
     qrCode: "QR-CREATOR-301",
     likes: 1820,
     comments: 124,
-    shares: 61,
+    favorites: 124,
+    shares: 81,
     engagementRate: 8.3,
     visualTitle: "Creator launch card",
     visualSubtitle: "QR-linked story with conversion pulse"
@@ -445,6 +450,7 @@ export const feedPostsSeed: FeedPost[] = [
     qrCode: "QR-BRAND-119",
     likes: 1460,
     comments: 96,
+    favorites: 78,
     shares: 44,
     engagementRate: 7.1,
     visualTitle: "Recovery timeline",
@@ -464,6 +470,7 @@ export const feedPostsSeed: FeedPost[] = [
     qrCode: "QR-GROWTH-204",
     likes: 980,
     comments: 72,
+    favorites: 56,
     shares: 28,
     engagementRate: 6.2,
     visualTitle: "Insight snapshot",
@@ -483,6 +490,7 @@ export const feedPostsSeed: FeedPost[] = [
     qrCode: "QR-VENDOR-808",
     likes: 1260,
     comments: 58,
+    favorites: 42,
     shares: 33,
     engagementRate: 5.9,
     visualTitle: "Marketplace drop",
@@ -502,6 +510,7 @@ export const feedPostsSeed: FeedPost[] = [
     qrCode: "QR-BRAND-702",
     likes: 1110,
     comments: 68,
+    favorites: 64,
     shares: 39,
     engagementRate: 6.7,
     visualTitle: "Style card preview",

@@ -126,7 +126,11 @@ export class AppController {
       accountManagement: {
         passwordReset: true,
         emailVerification: true,
-        oauthProviders: [this.authService.getOAuthBootstrap("google"), this.authService.getOAuthBootstrap("apple")]
+        oauthProviders: [
+          this.authService.getOAuthBootstrap("google"),
+          this.authService.getOAuthBootstrap("apple"),
+          this.authService.getOAuthBootstrap("facebook")
+        ]
       }
     };
   }

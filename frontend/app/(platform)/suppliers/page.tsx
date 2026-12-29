@@ -116,7 +116,7 @@ export default function SuppliersPage() {
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <div className="grid gap-4">
-          <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+          <div className="cf-card">
             <form
               className="grid gap-4"
               onSubmit={(event) => {
@@ -125,21 +125,21 @@ export default function SuppliersPage() {
               }}
             >
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(12rem,0.8fr)_minmax(12rem,0.8fr)]">
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Global supplier search
                   <input
                     value={filters.search}
                     onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))}
                     placeholder="Supplier, country, city, certification, brand, material"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Country
                   <select
                     value={filters.country}
                     onChange={(event) => setFilters((current) => ({ ...current, country: event.target.value }))}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   >
                     <option value="">All countries</option>
                     {countryOptions.map((country) => (
@@ -149,12 +149,12 @@ export default function SuppliersPage() {
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Facility type
                   <select
                     value={filters.supplier_type}
                     onChange={(event) => setFilters((current) => ({ ...current, supplier_type: event.target.value }))}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   >
                     <option value="">All facility types</option>
                     {supplierTypeOptions.map((supplierType) => (
@@ -167,12 +167,12 @@ export default function SuppliersPage() {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Brand
                   <select
                     value={filters.brand}
                     onChange={(event) => setFilters((current) => ({ ...current, brand: event.target.value }))}
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   >
                     <option value="">All brands</option>
                     {bootstrap?.brands.map((brand) => (
@@ -182,55 +182,55 @@ export default function SuppliersPage() {
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Region
                   <input
                     value={filters.region}
                     onChange={(event) => setFilters((current) => ({ ...current, region: event.target.value }))}
                     placeholder="Europe, Vietnam, North America"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Certification
                   <input
                     value={filters.certification}
                     onChange={(event) => setFilters((current) => ({ ...current, certification: event.target.value }))}
                     placeholder="GOTS, Fair Trade, WRAP"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Fabric
                   <input
                     value={filters.material}
                     onChange={(event) => setFilters((current) => ({ ...current, material: event.target.value }))}
                     placeholder="Organic Cotton, Merino, TENCEL"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Labor standard
                   <input
                     value={filters.labor_standard}
                     onChange={(event) => setFilters((current) => ({ ...current, labor_standard: event.target.value }))}
                     placeholder="Living wage, SA8000, artisan network"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-stone-700">
+                <label className="cf-field">
                   Demographic
                   <input
                     value={filters.demographic}
                     onChange={(event) => setFilters((current) => ({ ...current, demographic: event.target.value }))}
                     placeholder="Women, Unisex, Outdoor"
-                    className="rounded-2xl border-stone-200 bg-sand-50 px-4 py-3"
+                    className="cf-input"
                   />
                 </label>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-3 rounded-2xl border border-stone-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-700">
+                <label className="cf-button cf-button-muted justify-start">
                   <input
                     type="checkbox"
                     checked={filters.verified_only}
@@ -243,14 +243,14 @@ export default function SuppliersPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="submit"
-                    className="rounded-2xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-sm"
+                    className="cf-button cf-button-primary"
                   >
                     {isApplying ? "Filtering..." : "Apply live filters"}
                   </button>
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700"
+                    className="cf-button cf-button-secondary"
                   >
                     Reset
                   </button>
@@ -259,45 +259,45 @@ export default function SuppliersPage() {
             </form>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+              <span className="cf-chip bg-stone-100">
                 {suppliers.length} live pins
               </span>
-              <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+              <span className="cf-chip bg-stone-100">
                 {networkSummary.countryCount} countries
               </span>
-              <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+              <span className="cf-chip bg-stone-100">
                 {networkSummary.materialCount} material groups
               </span>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+              <span className="cf-chip-accent">
                 {networkSummary.verifiedCount} verified
               </span>
             </div>
 
-            <p className="mt-4 text-sm leading-6 text-stone-600">{status}</p>
+            <p className="cf-body mt-4">{status}</p>
           </div>
 
           <LiveSupplierMap suppliers={suppliers} selectedSupplierId={selectedSupplierId} onSelectSupplier={setSelectedSupplierId} />
         </div>
 
-        <div className="rounded-shell border border-stone-200 bg-white p-5 shadow-soft">
+        <div className="cf-card">
           {selectedSupplier ? (
             <>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">Realistic pin detail</p>
+              <p className="cf-eyebrow">Realistic pin detail</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">{selectedSupplier.name}</h2>
               <p className="mt-1 text-sm text-stone-500">
                 {selectedSupplier.city}, {selectedSupplier.country} · {selectedSupplier.supplierType}
               </p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-[1.5rem] bg-sand-50 p-4">
+                <div className="cf-card-stat">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Region</p>
                   <p className="mt-2 text-base font-semibold tracking-tight text-stone-900">{selectedSupplier.region}</p>
                 </div>
-                <div className="rounded-[1.5rem] bg-sand-50 p-4">
+                <div className="cf-card-stat">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Brands</p>
                   <p className="mt-2 text-base font-semibold tracking-tight text-stone-900">{selectedSupplier.brands.length}</p>
                 </div>
-                <div className="rounded-[1.5rem] bg-sand-50 p-4">
+                <div className="cf-card-stat">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Materials</p>
                   <p className="mt-2 text-base font-semibold tracking-tight text-stone-900">{selectedSupplier.materials.length}</p>
                 </div>
@@ -326,20 +326,20 @@ export default function SuppliersPage() {
                 <p className="text-sm font-semibold text-stone-900">Fabrics produced</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {selectedSupplier.materials.map((material) => (
-                    <span key={material} className="rounded-full bg-sand-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest-800">
+                    <span key={material} className="cf-chip text-forest-800">
                       {material}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-5 rounded-[1.5rem] bg-sand-50 p-4">
+              <div className="cf-card-stat mt-5">
                 <p className="text-sm font-semibold text-stone-900">Labor and verification</p>
                 <p className="mt-2 text-sm leading-6 text-stone-600">{selectedSupplier.laborStandard}</p>
                 <p className="mt-3 text-sm leading-7 text-stone-600">{selectedSupplier.transparencyNotes}</p>
               </div>
 
-              <div className="mt-5 rounded-[1.5rem] bg-sand-50 p-4">
+              <div className="cf-card-stat mt-5">
                 <p className="text-sm font-semibold text-stone-900">Associated brands</p>
                 <ul className="mt-3 grid gap-2 text-sm leading-6 text-stone-600">
                   {selectedSupplier.brands.map((brand) => (
@@ -351,7 +351,7 @@ export default function SuppliersPage() {
               </div>
             </>
           ) : (
-            <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-6 text-sm leading-6 text-stone-500">
+            <div className="cf-card-muted border-dashed bg-stone-50 p-6 text-sm leading-6 text-stone-500">
               No suppliers match the current filter set.
             </div>
           )}

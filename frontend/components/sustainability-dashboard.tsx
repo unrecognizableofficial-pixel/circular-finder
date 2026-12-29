@@ -68,13 +68,13 @@ export default function SustainabilityDashboard() {
     >
       <div className="grid gap-4">
         <section className="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
+          <article className="theme-shell cf-card-glass p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Sustainability dashboard</p>
+                <p className="cf-eyebrow">Sustainability dashboard</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-stone-950">REUSE • REPAIR • REIMAGINE</h2>
               </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-900">
+              <span className="cf-chip-accent py-2">
                 Impact Points™ {impactPoints.toLocaleString()}
               </span>
             </div>
@@ -91,7 +91,7 @@ export default function SustainabilityDashboard() {
               {progressLanes.map((lane) => {
                 const Icon = lane.icon;
                 return (
-                  <article key={lane.label} className="rounded-[1.75rem] border border-stone-200 bg-sand-50 p-5">
+                  <article key={lane.label} className="cf-card-muted p-5">
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-lg font-semibold tracking-tight text-stone-950">{lane.label}</p>
                       <Icon className="h-5 w-5 text-forest-700" />
@@ -99,16 +99,16 @@ export default function SustainabilityDashboard() {
                     <div className="mt-4 h-2 rounded-full bg-white">
                       <div className="h-2 rounded-full bg-forest-800 transition-all" style={{ width: `${lane.value}%` }} />
                     </div>
-                    <p className="mt-4 text-sm leading-6 text-stone-600">{lane.summary}</p>
+                    <p className="cf-body mt-4">{lane.summary}</p>
                   </article>
                 );
               })}
             </div>
           </article>
 
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Outcome drivers</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">What is improving this score</h2>
+          <article className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Outcome drivers</p>
+            <h2 className="cf-title-lg mt-3">What is improving this score</h2>
 
             <div className="mt-5 grid gap-3">
               {[
@@ -117,14 +117,14 @@ export default function SustainabilityDashboard() {
                 { label: "Conversions", value: `+${impactMetrics.conversions}`, hint: "Commerce activity with verified passports keeps reuse value high." },
                 { label: "Trust protected", value: "Policy active", hint: "Brand-safe governance keeps sustainability claims clear and credible." }
               ].map((item) => (
-                <div key={item.label} className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+                <div key={item.label} className="cf-card-muted">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold text-stone-950">{item.label}</p>
-                    <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
+                    <span className="cf-chip bg-white">
                       {item.value}
                     </span>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-stone-600">{item.hint}</p>
+                  <p className="cf-body mt-3">{item.hint}</p>
                 </div>
               ))}
             </div>
@@ -140,11 +140,11 @@ export default function SustainabilityDashboard() {
         </section>
 
         <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <article className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
+          <article className="theme-shell cf-card-glass p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Visible sustainability demos</p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">Every sustainability signal stays clickable</h2>
+                <p className="cf-eyebrow">Visible sustainability demos</p>
+                <h2 className="cf-title-lg mt-3">Every sustainability signal stays clickable</h2>
               </div>
               <ShieldCheck className="h-5 w-5 text-forest-700" />
             </div>
@@ -154,7 +154,7 @@ export default function SustainabilityDashboard() {
                 <Link
                   key={tile.label}
                   href={tile.href}
-                  className="rounded-[1.75rem] border border-stone-200 bg-sand-50 p-5 transition hover:-translate-y-0.5 hover:bg-white"
+                  className="cf-card-muted p-5 transition hover:-translate-y-0.5 hover:bg-white"
                 >
                   <p className="text-[11px] uppercase tracking-[0.2em] text-forest-700">{tile.label}</p>
                   <h3 className="mt-3 text-xl font-semibold tracking-tight text-stone-950">{tile.value}</h3>
@@ -168,9 +168,9 @@ export default function SustainabilityDashboard() {
             </div>
           </article>
 
-          <aside className="theme-shell rounded-shell border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur-xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-forest-700">Circular promise</p>
-            <h2 className="mt-3 text-xl font-semibold tracking-tight text-stone-950">Designed for global scale</h2>
+          <aside className="theme-shell cf-card-glass p-6">
+            <p className="cf-eyebrow">Circular promise</p>
+            <h2 className="cf-title-md mt-3">Designed for global scale</h2>
             <div className="mt-4 grid gap-3">
               {[
                 "Visible carbon and water counters",
@@ -178,7 +178,7 @@ export default function SustainabilityDashboard() {
                 "Community impact tied to commerce",
                 "Role-aware dashboards and education loops"
               ].map((item) => (
-                <div key={item} className="rounded-2xl bg-sand-50 px-4 py-3 text-sm text-stone-700">
+                <div key={item} className="cf-card-stat px-4 py-3 text-sm text-stone-700">
                   {item}
                 </div>
               ))}
@@ -192,7 +192,7 @@ export default function SustainabilityDashboard() {
 
 function SustainabilityCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.5rem] border border-stone-200 bg-sand-50 p-4">
+    <div className="cf-card-muted">
       <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{label}</p>
       <p className="mt-3 text-2xl font-semibold tracking-tight text-stone-950">{value}</p>
     </div>

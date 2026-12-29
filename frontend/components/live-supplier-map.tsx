@@ -211,11 +211,11 @@ export function LiveSupplierMap({
   }, [mapMode]);
 
   return (
-    <div className="overflow-hidden rounded-shell border border-stone-200 bg-white shadow-soft">
+    <div className="overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-5 py-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-forest-700">Live supplier map</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-stone-900">Verified manufacturers and fabric sources</h2>
+          <p className="cf-eyebrow">Live supplier map</p>
+          <h2 className="cf-title-md mt-1">Verified manufacturers and fabric sources</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-2xl border border-stone-200 bg-stone-50 p-1">
@@ -240,7 +240,7 @@ export function LiveSupplierMap({
           <button
             type="button"
             onClick={fitToNetwork}
-            className="inline-flex items-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-700"
+            className="cf-button cf-button-secondary min-h-10 py-2.5"
           >
             <Globe2 className="h-4 w-4" />
             Fit network
@@ -249,7 +249,7 @@ export function LiveSupplierMap({
             <button
               type="button"
               onClick={focusSelectedSupplier}
-              className="inline-flex items-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-700"
+              className="cf-button cf-button-secondary min-h-10 py-2.5"
             >
               <LocateFixed className="h-4 w-4" />
               Focus selected
@@ -259,7 +259,7 @@ export function LiveSupplierMap({
       </div>
 
       <div className="relative h-[440px] sm:h-[620px]">
-        <div className="pointer-events-none absolute left-4 top-4 z-10 max-w-sm rounded-[1.75rem] bg-stone-950/76 p-4 text-stone-50 shadow-soft backdrop-blur">
+        <div className="pointer-events-none absolute left-4 top-4 z-10 max-w-sm rounded-[1.25rem] bg-stone-950/76 p-4 text-stone-50 shadow-soft backdrop-blur">
           <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-300">World supplier view</p>
           <h3 className="mt-2 text-lg font-semibold tracking-tight">Live sourcing network</h3>
           <p className="mt-2 text-sm leading-6 text-stone-200">

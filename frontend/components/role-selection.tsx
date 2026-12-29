@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, Crown, Layers3, Shield, Sparkles, Store, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, Crown, Layers3, Shield, Sparkles, Store, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import DemoPreviewPlayer from "@/components/demo-preview-remotion-player";
 import { usePlatform } from "@/components/platform-state";
@@ -51,24 +51,34 @@ const roleCardCopy: Record<
 
 export default function RoleSelection() {
   const router = useRouter();
-  const { selectRole, selectedRoleId, themeMode } = usePlatform();
+  const { selectRole, selectedRoleId, themeMode, token, accountRole } = usePlatform();
   const [selected, setSelected] = React.useState<DemoRole | null>(null);
   const [entered, setEntered] = React.useState(false);
+  const [playRequest, setPlayRequest] = React.useState(0);
   const roleSectionRef = React.useRef<HTMLElement | null>(null);
+  const previewSectionRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
-    router.prefetch("/dashboard");
+    router.prefetch("/dashboard/");
   }, [router]);
+
+  React.useEffect(() => {
+    if (token && accountRole) router.replace("/dashboard/");
+  }, [accountRole, router, token]);
 
   const handleSelect = React.useCallback(
     (role: DemoRole) => {
+      if (token) {
+        router.push("/dashboard/");
+        return;
+      }
       setSelected(role);
       selectRole(role.id);
       window.setTimeout(() => {
-        router.push("/dashboard");
+        router.push("/dashboard/");
       }, 280);
     },
-    [router, selectRole]
+    [router, selectRole, token]
   );
 
   const handleEnterDemo = React.useCallback(() => {
@@ -78,87 +88,103 @@ export default function RoleSelection() {
     }, 80);
   }, []);
 
+  const handlePlayPreview = React.useCallback(() => {
+    setPlayRequest((request) => request + 1);
+    window.setTimeout(() => {
+      previewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }, []);
+
   const isDarkTheme = themeMode === "dark";
 
+  if (token) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-sand-50 px-4 py-8">
+        <section className="cf-card-glass max-w-xl p-7 text-center sm:p-9">
+          <p className="cf-eyebrow">Assigned account role</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-forest-900">{accountRole?.label ?? "Loading your role…"}</h1>
+          <p className="cf-body mt-3">Account permissions are set by your organization and will stay in sync across the platform.</p>
+          <button type="button" onClick={() => router.push("/dashboard/")} className="cf-button-pill cf-button-primary mt-5 min-h-11 px-5">
+            Continue <ArrowRight className="h-4 w-4" />
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <div
+    <main
       className={
         isDarkTheme
-          ? "min-h-screen bg-[linear-gradient(180deg,_#1c2225_0%,_#252c2f_30%,_#d9dfdb_30.1%,_#eef2ef_100%)]"
-          : "min-h-screen bg-[linear-gradient(180deg,_#f5fbf6_0%,_#eaf3eb_30%,_#ede7dc_30.1%,_#f5f0e7_100%)]"
+          ? "min-h-screen bg-[linear-gradient(180deg,_#1c2225_0%,_#252c2f_36%,_#d9dfdb_36.1%,_#eef2ef_100%)]"
+          : "min-h-screen bg-[linear-gradient(180deg,_#f4f9f5_0%,_#eaf3eb_100%)]"
       }
     >
-      <section className="px-4 pb-10 pt-8 sm:px-6 lg:px-10 lg:pt-10">
-        <div className="mx-auto max-w-[1560px] space-y-6">
+      <section className="px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-10 lg:pt-11">
+        <div className="mx-auto max-w-[1792px]">
           <div
             className={[
-              "theme-shell rounded-[2.75rem] p-6 shadow-shell backdrop-blur-xl sm:p-8 lg:p-10",
+              "theme-shell overflow-hidden rounded-[2rem] border shadow-shell backdrop-blur-xl sm:rounded-[2.5rem] lg:rounded-[3.25rem]",
               isDarkTheme
-                ? "border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(187,247,208,0.12),_transparent_28%),linear-gradient(180deg,_rgba(31,38,42,0.96),_rgba(23,29,32,0.94))]"
-                : "border border-forest-200/80 bg-[radial-gradient(circle_at_top,_rgba(143,194,151,0.16),_transparent_28%),linear-gradient(180deg,_rgba(252,254,252,0.96),_rgba(237,244,237,0.94))]"
+                ? "border-white/10 bg-[radial-gradient(circle_at_top,_rgba(187,247,208,0.12),_transparent_28%),linear-gradient(180deg,_rgba(31,38,42,0.96),_rgba(23,29,32,0.94))]"
+                : "border-forest-200/80 bg-[radial-gradient(circle_at_top,_rgba(143,194,151,0.16),_transparent_28%),linear-gradient(180deg,_rgba(252,254,252,0.96),_rgba(242,248,242,0.96))]"
             ].join(" ")}
           >
-            <div className="max-w-5xl">
-              <div className="flex flex-wrap gap-2">
-                {["Play preview", "Choose a role"].map((pill) => (
-                  <span
-                    key={pill}
-                    className={[
-                      "rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em]",
-                      isDarkTheme ? "border border-white/12 bg-white/6 text-white/78" : "border border-forest-200/75 bg-forest-50 text-forest-900"
-                    ].join(" ")}
-                  >
-                    {pill}
-                  </span>
-                ))}
-              </div>
-
-              <h1 className={["mt-6 max-w-5xl font-semibold tracking-tight", isDarkTheme ? "text-white" : "text-forest-950"].join(" ")}>
-                <span className="block text-6xl leading-[0.9] sm:text-7xl xl:text-[7.8rem]">Circular Finder</span>
-                <span className={["mt-5 block text-3xl leading-tight sm:text-4xl xl:text-5xl", isDarkTheme ? "text-slate-100" : "text-forest-800"].join(" ")}>
+            <div className="px-6 pb-8 pt-20 sm:px-10 sm:pb-10 sm:pt-24 lg:px-[46px] lg:pb-12 lg:pt-[7rem]">
+              <h1 className={["max-w-none font-bold tracking-[-0.055em]", isDarkTheme ? "text-white" : "text-forest-950"].join(" ")}>
+                <span className="block text-[clamp(3.5rem,7.1vw,8.5rem)] leading-[0.9]">Circular Finder</span>
+                <span className={["mt-5 block text-[clamp(1.55rem,2.5vw,2.5rem)] font-bold leading-tight tracking-[-0.025em]", isDarkTheme ? "text-slate-100" : "text-forest-800"].join(" ")}>
                   Know how it&apos;s made. Know how it fits. Know your impact.
                 </span>
               </h1>
 
-              <p className={["mt-6 max-w-3xl text-base leading-8 sm:text-lg", isDarkTheme ? "text-slate-300" : "text-stone-700"].join(" ")}>
-                Start with the preview, then choose the role you want to test.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-4 grid max-w-[516px] grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={handleEnterDemo}
+                  onClick={handlePlayPreview}
                   className={[
-                    "pulse-glow inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] shadow-soft transition",
+                    "inline-grid min-h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full px-6 text-[17px] font-medium shadow-soft transition hover:-translate-y-0.5",
                     isDarkTheme ? "bg-emerald-300 text-stone-950 hover:bg-emerald-200" : "bg-forest-700 text-white hover:bg-forest-600"
                   ].join(" ")}
                 >
-                  1. Play Preview
-                  <ArrowRight className="h-4 w-4" />
+                  <span />
+                  Play Preview
+                  <ArrowDown className="h-4 w-4 justify-self-end" />
                 </button>
+                <button
+                  type="button"
+                  onClick={handleEnterDemo}
+                  className="inline-grid min-h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full bg-[#ff6b4a] px-6 text-[17px] font-medium text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-[#f45d3c]"
+                >
+                  <span />
+                  Choose Your Role
+                  <ArrowDown className="h-4 w-4 justify-self-end" />
+                </button>
+                <a
+                  href="#preview-overview"
+                  className={[
+                    "inline-grid min-h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full px-6 text-[17px] font-medium shadow-soft transition hover:-translate-y-0.5",
+                    isDarkTheme ? "bg-emerald-300 text-stone-950 hover:bg-emerald-200" : "bg-forest-700 text-white hover:bg-forest-600"
+                  ].join(" ")}
+                >
+                  <span />
+                  Read Overview
+                  <ArrowDown className="h-4 w-4 justify-self-end" />
+                </a>
                 {selectedRoleId ? (
                   <button
                     type="button"
-                    onClick={() => router.push("/dashboard")}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-white shadow-sm transition hover:bg-white/10"
+                    onClick={() => router.push("/dashboard/")}
+                    className="inline-flex min-h-[60px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/6 px-6 text-sm font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition hover:bg-white/10"
                   >
                     Open Last Role
                   </button>
                 ) : null}
               </div>
 
-              <div
-                className={[
-                  "mt-6 rounded-[1.5rem] border px-4 py-4 text-sm leading-7 shadow-sm",
-                  isDarkTheme ? "border-white/10 bg-white/6 text-slate-200" : "border-forest-200/75 bg-white/80 text-stone-700"
-                ].join(" ")}
-              >
-                Start here: watch the preview first. When it looks clear, scroll down and choose a role.
+              <div ref={previewSectionRef} className="mt-10 scroll-mt-6 sm:mt-12 lg:mt-14">
+                <DemoPreviewPlayer onOpenRoles={handleEnterDemo} playRequest={playRequest} />
               </div>
-            </div>
-
-            <div className="mt-8">
-              <DemoPreviewPlayer onOpenRoles={handleEnterDemo} />
             </div>
           </div>
         </div>
@@ -170,7 +196,7 @@ export default function RoleSelection() {
         aria-label="Choose your role"
       >
         <div className="mx-auto max-w-[1560px]">
-          <div className="theme-shell rounded-[2.5rem] border border-white/70 bg-white/75 p-8 shadow-soft backdrop-blur-xl sm:p-10">
+          <div className="theme-shell rounded-[1.5rem] border border-white/70 bg-white/75 p-8 shadow-soft backdrop-blur-xl sm:p-10">
             <p className="text-[11px] uppercase tracking-[0.28em] text-forest-700">Choose Your Role</p>
             <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-4xl">
@@ -178,16 +204,11 @@ export default function RoleSelection() {
                 <p className="mt-4 text-base leading-8 text-stone-600">Pick one role and the app will open with that view first.</p>
               </div>
               <span className="rounded-full bg-sand-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700">
-                {entered ? "Demo unlocked" : "Enter Demo above to continue"}
+                {entered ? "Demo unlocked" : "Choose a role to open the demo"}
               </span>
             </div>
 
-            <div
-              className={[
-                "mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3 transition duration-500",
-                entered ? "opacity-100" : "pointer-events-none translate-y-4 opacity-55"
-              ].join(" ")}
-            >
+            <div className="mt-8 grid gap-4 transition duration-500 md:grid-cols-2 xl:grid-cols-3">
               {roles.map((role) => {
                 const Icon = iconMap[role.icon as keyof typeof iconMap];
                 const active = selected?.id === role.id;
@@ -199,7 +220,7 @@ export default function RoleSelection() {
                     type="button"
                     onClick={() => handleSelect(role)}
                     className={[
-                      "group relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/85 p-6 text-left shadow-soft backdrop-blur-xl transition duration-300",
+                      "group relative overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/85 p-6 text-left shadow-soft backdrop-blur-xl transition duration-300",
                       active ? "scale-[1.02] ring-2 ring-forest-700" : "hover:-translate-y-1 hover:shadow-shell"
                     ].join(" ")}
                   >
@@ -239,12 +260,12 @@ export default function RoleSelection() {
 
       <footer className="px-4 pb-10 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-[1560px]">
-          <div className="theme-shell flex flex-col gap-3 rounded-[2rem] border border-white/70 bg-white/75 px-6 py-5 shadow-soft backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+          <div className="theme-shell flex flex-col gap-3 rounded-[1.5rem] border border-white/70 bg-white/75 px-6 py-5 shadow-soft backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
             <p className="font-medium tracking-[0.16em] text-forest-800">REUSE • REPAIR • REIMAGINE</p>
             <p className="text-sm text-stone-600">© 2026 Circular Finder, LLC All Rights Reserved</p>
           </div>
         </div>
       </footer>
-    </div>
+    </main>
   );
 }

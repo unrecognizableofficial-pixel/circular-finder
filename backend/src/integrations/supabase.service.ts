@@ -1,14 +1,15 @@
 import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { IntegrationManagementService } from "@/integrations/integration-management.service";
 
 @Injectable()
 export class SupabaseIntegrationService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly integrations: IntegrationManagementService) {}
 
-  runtime() {
+  async runtime() {
+    const runtime = await this.integrations.runtime("supabase");
     return {
-      configured: Boolean(this.configService.get<string>("integrations.supabaseUrl")),
-      url: this.configService.get<string>("integrations.supabaseUrl") ?? ""
+      configured: runtime.connected,
+      url: runtime.endpoint ? `https://${runtime.endpoint}` : ""
     };
   }
 }

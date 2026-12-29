@@ -154,6 +154,7 @@ model User {
   roleId                 String
   googleId               String?              @unique
   appleId                String?              @unique
+  facebookId             String?              @unique
   emailVerifiedAt        DateTime?
   status                 AccountStatus        @default(ACTIVE)
   suspendedUntil         DateTime?

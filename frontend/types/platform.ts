@@ -158,6 +158,10 @@ export type UserProfile = {
   fullName: string;
   email: string;
   role: string;
+  bio?: string;
+  location?: string;
+  nearbyEnabled?: boolean;
+  stylePreferences?: string[];
 };
 
 export type BootstrapUser = {

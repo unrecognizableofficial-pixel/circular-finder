@@ -1,22 +1,23 @@
 import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { IntegrationManagementService } from "@/integrations/integration-management.service";
 
 @Injectable()
 export class StripeIntegrationService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly integrations: IntegrationManagementService) {}
 
-  runtime() {
+  async runtime() {
+    const runtime = await this.integrations.runtime("stripe");
     return {
-      configured: Boolean(this.configService.get<string>("integrations.stripeSecretKey")),
-      publishableConfigured: Boolean(this.configService.get<string>("integrations.stripePublishableKey"))
+      configured: runtime.connected,
+      publishableConfigured: runtime.publishableKeyConfigured ?? false
     };
   }
 
-  billingSnapshot(plan: string) {
+  async billingSnapshot(plan: string) {
     return {
       plan,
       meter: "enterprise-usage",
-      integration: this.runtime()
+      integration: await this.runtime()
     };
   }
 }
